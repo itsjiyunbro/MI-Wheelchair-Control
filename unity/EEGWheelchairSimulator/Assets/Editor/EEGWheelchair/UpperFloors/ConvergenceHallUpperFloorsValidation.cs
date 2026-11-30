@@ -138,7 +138,7 @@ namespace EEGWheelchairSimulator.Editor
                 new[] { new Vector2(1.1f, 15.0f), new Vector2(1.1f, 57.2f) },
                 new[] { new Vector2(1.6f, 27.2f), new Vector2(16.0f, 27.2f) },
                 new[] { new Vector2(4.0f, 13.6f), new Vector2(16.5f, 13.6f) },
-                new[] { new Vector2(-12.5f, 41.5f), new Vector2(0.5f, 41.5f) },
+                new[] { new Vector2(-16.5f, 41.5f), new Vector2(0.5f, 41.5f) },
                 new[] { new Vector2(-12.0f, 27.5f), new Vector2(-12.0f, 41.5f) },
                 new[] { new Vector2(-22.5f, 57.2f), new Vector2(10.0f, 57.2f) },
                 new[] { new Vector2(10.0f, 55.6f), new Vector2(17.5f, 55.6f) },
@@ -180,7 +180,8 @@ namespace EEGWheelchairSimulator.Editor
             }
             var blockers2F = new[]
             {
-                new Vector2(-14.0f, 45.75f),
+                new Vector2(-18.0f, 42.0f),
+                new Vector2(-14.0f, 47.75f),
                 new Vector2(-24.0f, 57.4f),
                 new Vector2(  0.5f,  0.0f),
                 new Vector2( 20.5f, 14.95f),

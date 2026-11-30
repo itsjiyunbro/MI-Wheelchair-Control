@@ -280,18 +280,17 @@ namespace EEGWheelchairSimulator.Editor
             float yaw = sideEntry || entrance == "v0" ? -90 : entrance == "v1" ? 90 : entrance == "u0" ? 180 : 0;
             var interior = Face(shell, "ClassroomInterior", At((bounds.u0 + bounds.u1) / 2, (bounds.v0 + bounds.v1) / 2), yaw);
 
-            const float aisleHalfWidth = .75f;
+            const float aisleHalfWidth = .65f;
             float deskWidth = 1.5f * P.FurnitureScale;
             float columnPitch = deskWidth + .17f;
-            int columnsPerSide = Mathf.FloorToInt((width / 2 - aisleHalfWidth - .36f + .17f) / columnPitch);
+            int columnsPerSide = Mathf.FloorToInt((width / 2 - aisleHalfWidth - .30f + .17f) / columnPitch);
             if (computers) columnsPerSide = Mathf.Min(3, columnsPerSide);
             bool useSideAisle = sideEntry || columnsPerSide <= 0;
-            float aisleX = useSideAisle ? Mathf.Max(0, width / 2 - .78f) : 0;
-            int columns = useSideAisle ? Mathf.Max(1, Mathf.FloorToInt((width - 2.0f) / columnPitch)) : columnsPerSide * 2;
-            float firstDesk = depth / 2 - 2.02f;
-            float lastDesk = -depth / 2 + (sideEntry ? 1.10f : useSideAisle ? 2.52f : 1.58f);
-            float rowPitch = computers ? 1.75f : depth <= 6f ? 1.38f : 1.55f;
-            if (width >= 2.6f && depth >= 3.8f)
+            int columns = useSideAisle ? Mathf.Max(1, Mathf.FloorToInt((width - 1.6f) / columnPitch)) : columnsPerSide * 2;
+            float firstDesk = depth / 2 - (depth <= 4.6f ? 1.30f : 2.02f);
+            float lastDesk = -depth / 2 + (depth <= 4.6f ? .85f : (sideEntry ? 1.10f : useSideAisle ? 2.20f : 1.50f));
+            float rowPitch = computers ? 1.75f : depth <= 4.6f ? 1.18f : depth <= 6f ? 1.38f : 1.55f;
+            if (width >= 2.4f && depth >= 3.2f)
             {
                 int rows = 0;
                 for (float z = firstDesk; z >= lastDesk - .001f; z -= rowPitch)
@@ -308,7 +307,7 @@ namespace EEGWheelchairSimulator.Editor
                         if (Mathf.Abs(x) + deskWidth / 2 > width / 2 - .15f) continue;
                         var desk = P.Instance(interior, "TwoSeatFoldingDesk", $"Desk_{rows}_{column}", new Vector3(x, 0, z));
                         foreach (int seat in new[] { -1, 1 })
-                            P.Instance(interior, "BlueMeshChair", $"Chair_{rows}_{column}_{seat}", new Vector3(x + seat * .36f, 0, z - .64f));
+                            P.Instance(interior, "BlueMeshChair", $"Chair_{rows}_{column}_{seat}", new Vector3(x + seat * .36f, 0, z - .60f));
                     }
                     rows++;
                 }
@@ -324,7 +323,7 @@ namespace EEGWheelchairSimulator.Editor
             if (width >= 2.8f && depth >= 3.5f)
             {
                 float lecternX = useSideAisle ? -width / 2 + .85f : -Mathf.Min(width * .25f, 2.1f);
-                var lectern = P.Instance(interior, "ElectronicLectern", "Lectern", new Vector3(lecternX, 0, depth / 2 - .82f));
+                var lectern = P.Instance(interior, "ElectronicLectern", "Lectern", new Vector3(lecternX, 0, depth / 2 - .76f));
                 lectern.localRotation = Quaternion.Euler(0, 180, 0);
             }
 
@@ -337,6 +336,69 @@ namespace EEGWheelchairSimulator.Editor
                     Box(interior, "CeilingPanelFrame", at, new Vector3(1.20f, .032f, .31f), silver);
                     Box(interior, "CeilingPanelDiffuser", at + Vector3.down * .019f, new Vector3(1.15f, .011f, .266f), lamp);
                 }
+        }
+
+        public static Transform ProjectOrOfficeRoom(Transform architecture, Transform roofs, string floorTag, string code, R bounds,
+            string entrance, string korean, string english, bool glaze = false, bool doubleDoor = false, int tableCount = 1, float doorOffset = 0f)
+        {
+            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, glaze, doubleDoor, doorOffset: doorOffset);
+            float cu = (bounds.u0 + bounds.u1) / 2f, cv = (bounds.v0 + bounds.v1) / 2f;
+            float uSize = bounds.u1 - bounds.u0, vSize = bounds.v1 - bounds.v0;
+            bool longAlongV = vSize >= uSize;
+            float yaw = longAlongV ? 90f : 0f;
+            var interior = Face(shell, "ProjectInterior", At(cu, cv), yaw);
+
+            float longLen = Mathf.Max(uSize, vSize);
+            float shortLen = Mathf.Min(uSize, vSize);
+            int n = Mathf.Max(1, tableCount);
+            for (int t = 0; t < n; t++)
+            {
+                float spanZ = longLen * ((t + .5f) / n - .5f);
+                float tw = Mathf.Clamp(shortLen * .44f, .85f, 1.35f);
+                float tl = Mathf.Clamp((longLen / n) - 1.4f, 1.15f, 2.4f);
+                var grp = P.Group(interior, "ProjectTable_" + t);
+                grp.localPosition = new Vector3(0, 0, spanZ);
+                Box(grp, "Top", new Vector3(0, .74f, 0), new Vector3(tw, .045f, tl), chairOak, true);
+                foreach (float sx in new[] { -tw / 2 + .06f, tw / 2 - .06f })
+                    foreach (float sz in new[] { -tl / 2 + .06f, tl / 2 - .06f })
+                        Box(grp, "Leg", new Vector3(sx, .37f, sz), new Vector3(.045f, .74f, .045f), black);
+                foreach (float sx in new[] { -1f, 1f })
+                    foreach (float sz in new[] { -tl * .26f, tl * .26f })
+                    {
+                        var ch = P.Instance(grp, "BlueMeshChair", $"Chair_{sx}_{sz:F1}", new Vector3(sx * (tw / 2 + .32f), 0, sz));
+                        ch.localRotation = Quaternion.Euler(0, sx < 0 ? 90f : -90f, 0);
+                    }
+            }
+            var lightAt = new Vector3(0, H - .039f, 0);
+            Box(interior, "CeilingPanelFrame", lightAt, new Vector3(1.20f, .032f, .31f), silver);
+            Box(interior, "CeilingPanelDiffuser", lightAt + Vector3.down * .019f, new Vector3(1.15f, .011f, .266f), lamp);
+            return shell;
+        }
+
+        public static Transform UtilityOrServerRoom(Transform architecture, Transform roofs, string floorTag, string code, R bounds,
+            string entrance, string korean, string english, bool racks = true)
+        {
+            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, false);
+            float cu = (bounds.u0 + bounds.u1) / 2f, cv = (bounds.v0 + bounds.v1) / 2f;
+            float uSize = bounds.u1 - bounds.u0, vSize = bounds.v1 - bounds.v0;
+            float yaw = entrance == "v0" ? -90 : entrance == "v1" ? 90 : entrance == "u0" ? 180 : 0;
+            var interior = Face(shell, "UtilityInterior", At(cu, cv), yaw);
+            float width = entrance[0] == 'v' ? uSize : vSize;
+            float depth = entrance[0] == 'v' ? vSize : uSize;
+
+            int count = Mathf.Clamp(Mathf.FloorToInt((width - .8f) / 1.05f), 1, 5);
+            Material bodyMat = racks ? black : contGray;
+            for (int i = 0; i < count; i++)
+            {
+                float x = (i - (count - 1) / 2f) * .95f;
+                float z = depth / 2f - .65f; // along rear wall opposite door
+                Box(interior, "EquipCabinet_" + i, new Vector3(x, .95f, z), new Vector3(.75f, 1.90f, .65f), bodyMat, true);
+                Box(interior, "EquipTrim_" + i, new Vector3(x, .95f, z - .34f), new Vector3(.62f, 1.65f, .02f), silver);
+            }
+            var lightAt = new Vector3(0, H - .039f, 0);
+            Box(interior, "CeilingPanelFrame", lightAt, new Vector3(1.20f, .032f, .31f), silver);
+            Box(interior, "CeilingPanelDiffuser", lightAt + Vector3.down * .019f, new Vector3(1.15f, .011f, .266f), lamp);
+            return shell;
         }
 
         public static void Guard(Transform details, string n, Vector3 p, Vector3 size)
