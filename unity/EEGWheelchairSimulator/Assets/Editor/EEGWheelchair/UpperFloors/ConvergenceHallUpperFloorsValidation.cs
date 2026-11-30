@@ -135,12 +135,13 @@ namespace EEGWheelchairSimulator.Editor
 
             var routes2 = new[]
             {
-                new[] { new Vector2(1.8f, 15.0f), new Vector2(1.8f, 57.8f) },
-                new[] { new Vector2(1.8f, 27.2f), new Vector2(15.5f, 27.2f) },
-                new[] { new Vector2(3.5f, 13.0f), new Vector2(18.0f, 13.0f) },
-                new[] { new Vector2(-12.5f, 41.5f), new Vector2(-1.0f, 41.5f) },
-                new[] { new Vector2(-22.0f, 57.8f), new Vector2(6.0f, 57.8f) },
-                new[] { new Vector2(10.0f, 55.2f), new Vector2(16.0f, 55.2f) },
+                new[] { new Vector2(1.1f, 15.0f), new Vector2(1.1f, 57.2f) },
+                new[] { new Vector2(1.6f, 27.2f), new Vector2(16.0f, 27.2f) },
+                new[] { new Vector2(4.0f, 13.6f), new Vector2(16.5f, 13.6f) },
+                new[] { new Vector2(-12.5f, 41.5f), new Vector2(0.5f, 41.5f) },
+                new[] { new Vector2(-12.0f, 27.5f), new Vector2(-12.0f, 41.5f) },
+                new[] { new Vector2(-22.5f, 57.2f), new Vector2(10.0f, 57.2f) },
+                new[] { new Vector2(10.0f, 55.6f), new Vector2(17.5f, 55.6f) },
             };
             CheckRoutes(f2.transform, routes2, guard, "2F");
             Validate2FContainment(f2, guard);
@@ -179,13 +180,16 @@ namespace EEGWheelchairSimulator.Editor
             }
             var blockers2F = new[]
             {
-                new Vector2(-14.0f, 41.5f),
-                new Vector2(  1.0f,  0.0f),
+                new Vector2(-14.0f, 45.75f),
+                new Vector2(-24.0f, 57.4f),
+                new Vector2(  0.5f,  0.0f),
                 new Vector2( 20.5f, 14.95f),
-                new Vector2( 19.0f, 27.25f),
+                new Vector2( 19.0f, 30.4f),
+                new Vector2( 19.0f, 55.6f),
+                new Vector2( 10.2f, 66.0f),
                 new Vector2(  3.6f, 31.8f),
                 new Vector2( 13.0f, 34.8f),
-                new Vector2(  7.2f, 41.0f),
+                new Vector2(  7.5f, 41.0f),
                 new Vector2(  4.5f, 11.5f),
                 new Vector2( 11.0f, 11.5f),
             };

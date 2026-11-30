@@ -42,6 +42,7 @@ namespace EEGWheelchairSimulator.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(second.transform);
 
             PrepareFirstFloorConnections(first);
+            BuildSiteAndFirstFloorRoofCaps(first.transform);
             ConnectUpperStairs(first, second);
             ConfigureFloorNavigation(firstOrigin);
             BuildThreeFloorElevators(b1, first, second);
@@ -69,6 +70,7 @@ namespace EEGWheelchairSimulator.Editor
             if (!b1 || !first || !second) return;
             Hlp.LoadMaterials();
             PrepareFirstFloorConnections(first);
+            BuildSiteAndFirstFloorRoofCaps(first.transform);
             ConnectUpperStairs(first, second);
             ConfigureFloorNavigation(first.transform.position);
             BuildThreeFloorElevators(b1, first, second);
@@ -107,6 +109,32 @@ namespace EEGWheelchairSimulator.Editor
                     PrefabUtility.RecordPrefabInstancePropertyModifications(obj.gameObject);
                 }
             }
+        }
+
+        static void BuildSiteAndFirstFloorRoofCaps(Transform first)
+        {
+            var old = GameObject.Find("ConvergenceHallSiteExtensions");
+            if (old) UnityEngine.Object.DestroyImmediate(old);
+
+            var site = new GameObject("ConvergenceHallSiteExtensions").transform;
+            site.position = first.position;
+
+            // Cap uncovered 1F podium roofs (u=19..37 where 2F steps back)
+            float podiumRoofY = Hlp.H + .05f;
+            Hlp.Rect(site, "Podium1FRoof_East", new Hlp.R(18.5f, 0.0f, 37.2f, 26.5f), podiumRoofY, .10f, Hlp.white);
+            Hlp.Rect(site, "Podium1FRoof_CenterSouth", new Hlp.R(19.0f, 26.5f, 37.2f, 35.0f), podiumRoofY, .10f, Hlp.white);
+            Hlp.Rect(site, "Podium1FRoof_West", new Hlp.R(19.0f, 35.0f, 37.2f, 66.0f), podiumRoofY, .10f, Hlp.white);
+
+            // Hillside retaining plinth beneath the North half (u=-25.2..-0.35) up to 2F bottom (y=8.92m)
+            float fullPlinthH = Hlp.StoreyRise * 2f - .08f;
+            float plinthMidY = -Hlp.StoreyRise + fullPlinthH / 2f;
+            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-12.775f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 24.85f), Hlp.concrete);
+
+            var groundGo = GameObject.Find("Ground");
+            Material groundMat = groundGo ? groundGo.GetComponent<Renderer>().sharedMaterial : Hlp.stone;
+            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-30.0f, -4.0f, 0.0f, 70.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronWest", new Hlp.R(-30.0f, 66.0f, 42.0f, 72.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronEast", new Hlp.R(-30.0f, -6.0f, 42.0f, 0.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
         }
 
         static void ConnectUpperStairs(GameObject first, GameObject second)
