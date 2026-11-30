@@ -152,7 +152,7 @@ namespace EEGWheelchairSimulator.Editor
                 new[] { new Vector2(1.1f, 15.0f), new Vector2(1.1f, 57.2f) },    // 211 -> UpperBluebell -> 209/201 -> West corridor
                 new[] { new Vector2(1.6f, 27.2f), new Vector2(16.0f, 27.2f) },   // North-South lobby past EastLift & EastStair
                 new[] { new Vector2(4.0f, 13.6f), new Vector2(16.5f, 13.6f) },   // 211 hall facing locked 212/215/217..219
-                new[] { new Vector2(-12.5f, 41.5f), new Vector2(0.5f, 41.5f) },  // 204 Courtyard Exit <-> 201 T-junction
+                new[] { new Vector2(-16.5f, 41.5f), new Vector2(0.5f, 41.5f) },  // 기계실 Courtyard Exit <-> 201 T-junction
                 new[] { new Vector2(-12.0f, 27.5f), new Vector2(-12.0f, 41.5f) },// Mechanical vestibule in front of 물탱크/기계실
                 new[] { new Vector2(-22.5f, 57.2f), new Vector2(10.0f, 57.2f) }, // 208..205 / MDF..203-1 -> WestLift South Hall
                 new[] { new Vector2(10.0f, 55.6f), new Vector2(17.5f, 55.6f) },  // 202 <-> 203 exit corridor
@@ -236,7 +236,8 @@ namespace EEGWheelchairSimulator.Editor
             // Locked exits & stairs must physically block the wheelchair footprint
             var blockers2F = new[]
             {
-                new Vector2(-14.0f, 45.75f),// CourtyardGlassExit
+                new Vector2(-18.0f, 42.0f), // CourtyardGlassExit
+                new Vector2(-14.0f, 47.75f),// CourtyardLoungeGlassWall
                 new Vector2(-24.0f, 57.4f), // NorthWest208Exit
                 new Vector2(  0.5f,  0.0f), // East210Exit
                 new Vector2( 20.5f, 14.95f),// SouthEast216Exit
