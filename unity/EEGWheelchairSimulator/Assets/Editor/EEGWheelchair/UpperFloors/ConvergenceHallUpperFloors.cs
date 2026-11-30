@@ -50,6 +50,7 @@ namespace EEGWheelchairSimulator.Editor
             PrefabUtility.RecordPrefabInstancePropertyModifications(third.transform);
 
             PrepareFirstFloorConnections(first);
+            BuildSiteAndFirstFloorRoofCaps(first.transform);
             ConnectUpperStairs(first, second, third);
             ConfigureAllFloorNavigation(firstOrigin);
             BuildFourFloorElevators(b1, first, second, third);
@@ -79,6 +80,7 @@ namespace EEGWheelchairSimulator.Editor
             if (!b1 || !first || !second || !third) return;
             Hlp.LoadMaterials();
             PrepareFirstFloorConnections(first);
+            BuildSiteAndFirstFloorRoofCaps(first.transform);
             ConnectUpperStairs(first, second, third);
             ConfigureAllFloorNavigation(first.transform.position);
             BuildFourFloorElevators(b1, first, second, third);
@@ -118,6 +120,38 @@ namespace EEGWheelchairSimulator.Editor
                     PrefabUtility.RecordPrefabInstancePropertyModifications(obj.gameObject);
                 }
             }
+        }
+
+        static void BuildSiteAndFirstFloorRoofCaps(Transform first)
+        {
+            var old = GameObject.Find("ConvergenceHallSiteExtensions");
+            if (old) UnityEngine.Object.DestroyImmediate(old);
+
+            var site = new GameObject("ConvergenceHallSiteExtensions").transform;
+            site.position = first.position;
+
+            // Cap uncovered 1F podium roofs (u=19..37 where 2F steps back) so 1F classrooms aren't open-top from exterior views.
+            float podiumRoofY = Hlp.H + .05f;
+            Hlp.Rect(site, "Podium1FRoof_East", new Hlp.R(18.5f, 0.0f, 37.2f, 26.5f), podiumRoofY, .10f, Hlp.white);
+            Hlp.Rect(site, "Podium1FRoof_CenterSouth", new Hlp.R(19.0f, 26.5f, 37.2f, 35.0f), podiumRoofY, .10f, Hlp.white);
+            Hlp.Rect(site, "Podium1FRoof_West", new Hlp.R(19.0f, 35.0f, 37.2f, 66.0f), podiumRoofY, .10f, Hlp.white);
+
+            // 3F courtyard rooftop terrace slab (over 2F roof at y = StoreyRise + StoreyRise - 0.05) + perimeter parapet
+            float terraceY = Hlp.StoreyRise * 2f - .04f;
+            Hlp.Rect(site, "Terrace3FPaving_West", new Hlp.R(-6.5f, 29.0f, 18.5f, 48.0f), terraceY, .08f, Hlp.concrete);
+            Hlp.Rect(site, "Terrace3FPaving_South", new Hlp.R(16.0f, 48.0f, 18.5f, 56.5f), terraceY, .08f, Hlp.concrete);
+
+            // Hillside retaining plinth beneath the North half (u=-25.2..-0.35) where terrain rises behind B1/1F up to 2F level (y=8.92m)
+            float fullPlinthH = Hlp.StoreyRise * 2f - .08f; // spans y=0 (B1) to y=8.92m (just below 2F floor)
+            float plinthMidY = -Hlp.StoreyRise + fullPlinthH / 2f;
+            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-12.775f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 24.85f), Hlp.concrete);
+
+            // Extended campus ground apron matching Ground elevation (-4.53m relative to 1F)
+            var groundGo = GameObject.Find("Ground");
+            Material groundMat = groundGo ? groundGo.GetComponent<Renderer>().sharedMaterial : Hlp.stone;
+            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-30.0f, -4.0f, 0.0f, 70.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronWest", new Hlp.R(-30.0f, 66.0f, 42.0f, 72.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronEast", new Hlp.R(-30.0f, -6.0f, 42.0f, 0.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
         }
 
         static void ConnectUpperStairs(GameObject first, GameObject second, GameObject third)

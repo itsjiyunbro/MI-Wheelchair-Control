@@ -60,7 +60,8 @@ namespace EEGWheelchairSimulator.Editor
             wood = Surface("1F_Oak", new Color(1.13f, 1.08f, 1), "BluebellOakTexture", 1.4f);
             concrete = Surface("1F_Concrete", new Color(.79f, .80f, .77f), "B112ConcreteGrain", 2.4f);
             mint = Surface("1F_PrivacyFilm", new Color(.57f, .72f, .68f));
-            glass = AssetDatabase.LoadAssetAtPath<Material>(Mats + "BluebellRailGlass.mat");
+            glass = AssetDatabase.LoadAssetAtPath<Material>(Mats + "ClearCorridorGlass.mat")
+                 ?? AssetDatabase.LoadAssetAtPath<Material>(Mats + "BluebellRailGlass.mat");
             lamp = Surface("1F_LampDiffuser", new Color(.98f, .98f, .95f));
             red = Surface("1F_ExtinguisherRed", new Color(.64f, .035f, .03f));
             green = Surface("1F_ExitGreen", new Color(.025f, .38f, .23f));
@@ -355,9 +356,13 @@ namespace EEGWheelchairSimulator.Editor
         public static void Slats(Transform roofs, R r, float height, string name)
         {
             var group = P.Group(roofs, "Navy_" + name);
-            Rect(group, "Backing", r, height + .15f, .08f, black);
-            for (float u = r.u0 + .04f; u < r.u1; u += .17f)
-                Rect(group, "Slat", new R(u, r.v0, Mathf.Min(u + .055f, r.u1), r.v1), height, .17f, navy);
+            Rect(group, "Backing", r, height + .14f, .08f, black);
+            // Smooth navy perimeter fascia frame + cleanly inset slats strictly above height+0.02 so walls never show sawtooth teeth.
+            var inner = new R(r.u0 + .12f, r.v0 + .12f, r.u1 - .12f, r.v1 - .12f);
+            if (inner.u1 <= inner.u0 || inner.v1 <= inner.v0) return;
+            int idx = 0;
+            for (float u = inner.u0 + .03f; u < inner.u1; u += .17f)
+                Rect(group, "Slat_" + idx++, new R(u, inner.v0, Mathf.Min(u + .055f, inner.u1), inner.v1), height + .065f, .09f, navy);
         }
 
         public static void Downlight(Transform details, float u, float v, bool onNavy = false)
