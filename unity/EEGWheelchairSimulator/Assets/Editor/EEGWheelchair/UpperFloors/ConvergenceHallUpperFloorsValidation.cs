@@ -135,13 +135,13 @@ namespace EEGWheelchairSimulator.Editor
 
             var routes2 = new[]
             {
-                new[] { new Vector2(1.1f, 15.0f), new Vector2(1.1f, 57.2f) },
-                new[] { new Vector2(1.6f, 27.2f), new Vector2(16.0f, 27.2f) },
-                new[] { new Vector2(4.0f, 13.6f), new Vector2(16.5f, 13.6f) },
-                new[] { new Vector2(-16.5f, 41.5f), new Vector2(0.5f, 41.5f) },
-                new[] { new Vector2(-12.0f, 27.5f), new Vector2(-12.0f, 41.5f) },
-                new[] { new Vector2(-22.5f, 57.2f), new Vector2(10.0f, 57.2f) },
-                new[] { new Vector2(10.0f, 55.6f), new Vector2(17.5f, 55.6f) },
+                new[] { new Vector2(0.5f, 15.0f), new Vector2(0.5f, 58.2f) },
+                new[] { new Vector2(2.0f, 27.2f), new Vector2(16.0f, 27.2f) },
+                new[] { new Vector2(4.5f, 17.45f), new Vector2(16.0f, 17.45f) },
+                new[] { new Vector2(-14.5f, 43.5f), new Vector2(0.5f, 43.5f) },
+                new[] { new Vector2(-14.5f, 34.8f), new Vector2(-14.5f, 57.9f) },
+                new[] { new Vector2(-26.5f, 58.1f), new Vector2(-13.0f, 58.1f) },
+                new[] { new Vector2(0.5f, 56.25f), new Vector2(17.5f, 56.25f) },
             };
             CheckRoutes(f2.transform, routes2, guard, "2F");
             Validate2FContainment(f2, guard);
@@ -180,19 +180,17 @@ namespace EEGWheelchairSimulator.Editor
             }
             var blockers2F = new[]
             {
-                new Vector2(-18.0f, 42.0f),
-                new Vector2(-14.0f, 47.75f),
-                new Vector2(-24.0f, 57.4f),
-                new Vector2(  0.5f,  0.0f),
-                new Vector2( 20.5f, 14.95f),
-                new Vector2( 19.0f, 30.4f),
-                new Vector2( 19.0f, 55.6f),
-                new Vector2( 10.2f, 66.0f),
+                new Vector2(-15.5f, 47.5f),
+                new Vector2(-28.0f, 58.0f),
+                new Vector2(  0.5f, 13.5f),
+                new Vector2( 21.5f, 26.25f),
+                new Vector2( 21.5f, 31.9f),
+                new Vector2( 18.5f, 56.25f),
                 new Vector2(  3.6f, 31.8f),
-                new Vector2( 13.0f, 34.8f),
-                new Vector2(  7.5f, 41.0f),
-                new Vector2(  4.5f, 11.5f),
-                new Vector2( 11.0f, 11.5f),
+                new Vector2( 15.0f, 34.8f),
+                new Vector2(  8.5f, 41.0f),
+                new Vector2(  4.5f, 16.5f),
+                new Vector2( 11.2f, 16.5f),
             };
             foreach (var p in blockers2F)
                 Require(!guard.CanOccupy(Hlp.World(f2.transform, p.x, p.y, .5f), Quaternion.identity),

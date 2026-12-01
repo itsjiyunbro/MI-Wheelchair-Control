@@ -125,14 +125,14 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.Rect(site, "Podium1FRoof_CenterSouth", new Hlp.R(19.0f, 26.5f, 37.2f, 35.0f), podiumRoofY, .10f, Hlp.white);
             Hlp.Rect(site, "Podium1FRoof_West", new Hlp.R(19.0f, 35.0f, 37.2f, 66.0f), podiumRoofY, .10f, Hlp.white);
 
-            // Hillside retaining plinth beneath the North half (u=-25.2..-0.35) up to 2F bottom (y=8.92m)
+            // Hillside retaining plinth beneath the North half (u=-29.5..-0.35) up to 2F bottom (y=8.92m)
             float fullPlinthH = Hlp.StoreyRise * 2f - .08f;
             float plinthMidY = -Hlp.StoreyRise + fullPlinthH / 2f;
-            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-12.775f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 24.85f), Hlp.concrete);
+            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-14.925f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 29.15f), Hlp.concrete);
 
             var groundGo = GameObject.Find("Ground");
             Material groundMat = groundGo ? groundGo.GetComponent<Renderer>().sharedMaterial : Hlp.stone;
-            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-30.0f, -4.0f, 0.0f, 70.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-34.0f, -4.0f, 0.0f, 70.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
             Hlp.Rect(site, "CampusGroundApronWest", new Hlp.R(-30.0f, 66.0f, 42.0f, 72.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
             Hlp.Rect(site, "CampusGroundApronEast", new Hlp.R(-30.0f, -6.0f, 42.0f, 0.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
         }
@@ -281,7 +281,7 @@ namespace EEGWheelchairSimulator.Editor
 
             Vector3 b1Spawn = ConvergenceHallB1Setup.Plan(745, 830, .5f);
             Vector3 f1Spawn = firstOrigin + Hlp.At(17, 27, .5f);
-            Vector3 f2Spawn = firstOrigin + Vector3.up * Hlp.StoreyRise + Hlp.At(1.8f, 27f, .5f);
+            Vector3 f2Spawn = firstOrigin + Vector3.up * Hlp.StoreyRise + Hlp.At(1.5f, 27.5f, .5f);
             navigation.ConfigureUpToSecondFloor(sim, movement, follow, label, b1Spawn, f1Spawn, f2Spawn, 0, 90, 90);
         }
 
