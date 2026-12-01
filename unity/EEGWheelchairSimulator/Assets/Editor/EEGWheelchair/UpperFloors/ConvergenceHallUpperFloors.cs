@@ -136,22 +136,23 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.Rect(site, "Podium1FRoof_CenterSouth", new Hlp.R(19.0f, 26.5f, 37.2f, 35.0f), podiumRoofY, .10f, Hlp.white);
             Hlp.Rect(site, "Podium1FRoof_West", new Hlp.R(19.0f, 35.0f, 37.2f, 66.0f), podiumRoofY, .10f, Hlp.white);
 
-            // 3F courtyard rooftop terrace slab (over 2F roof at y = StoreyRise + StoreyRise - 0.05)
-            float terraceY = Hlp.StoreyRise * 2f - .04f;
-            Hlp.Rect(site, "Terrace3FPaving_West", new Hlp.R(-8.0f, 28.0f, 18.5f, 50.5f), terraceY, .08f, Hlp.concrete);
-            Hlp.Rect(site, "Terrace3FPaving_South", new Hlp.R(14.0f, 50.5f, 18.5f, 58.0f), terraceY, .08f, Hlp.concrete);
+            // 3F courtyard rooftop terrace slab (over 2F roof at y = StoreyRise + StoreyRise - 0.065), clear of Open2F3FStair opening
+            float terraceY = Hlp.StoreyRise * 2f - .095f;
+            Hlp.Rect(site, "Terrace3FPaving_West", new Hlp.R(-6.5f, 28.0f, 18.5f, 50.5f), terraceY, .06f, Hlp.stone);
+            Hlp.Rect(site, "Terrace3FPaving_WestSouth", new Hlp.R(-8.0f, 28.0f, -6.5f, 49.0f), terraceY, .06f, Hlp.stone);
+            Hlp.Rect(site, "Terrace3FPaving_South", new Hlp.R(14.0f, 50.5f, 18.5f, 58.0f), terraceY, .06f, Hlp.stone);
 
             // Hillside retaining plinth beneath the North half (u=-29.5..-0.35) where terrain rises behind B1/1F up to 2F level (y=8.92m)
             float fullPlinthH = Hlp.StoreyRise * 2f - .08f; // spans y=0 (B1) to y=8.92m (just below 2F floor)
             float plinthMidY = -Hlp.StoreyRise + fullPlinthH / 2f;
-            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-14.925f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 29.15f), Hlp.concrete);
+            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-14.925f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 29.15f), Hlp.stone);
 
-            // Extended campus ground apron matching Ground elevation (-4.53m relative to 1F)
+            // Extended campus ground apron seated just below Ground elevation (-4.53m relative to 1F) with non-overlapping edges
             var groundGo = GameObject.Find("Ground");
             Material groundMat = groundGo ? groundGo.GetComponent<Renderer>().sharedMaterial : Hlp.stone;
-            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-34.0f, -4.0f, 0.0f, 70.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
-            Hlp.Rect(site, "CampusGroundApronWest", new Hlp.R(-30.0f, 66.0f, 42.0f, 72.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
-            Hlp.Rect(site, "CampusGroundApronEast", new Hlp.R(-30.0f, -6.0f, 42.0f, 0.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-34.0f, -4.0f, -0.5f, 70.0f), -Hlp.StoreyRise - .039f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronWest", new Hlp.R(-0.5f, 66.0f, 42.0f, 72.0f), -Hlp.StoreyRise - .039f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronEast", new Hlp.R(-0.5f, -6.0f, 42.0f, 0.0f), -Hlp.StoreyRise - .039f, .02f, groundMat);
         }
 
         static void ConnectUpperStairs(GameObject first, GameObject second, GameObject third)
@@ -206,10 +207,11 @@ namespace EEGWheelchairSimulator.Editor
                 float lz = start + (i + .5f) * tread;
                 Surface("LowerTread" + i, new Vector3(lowerX, lh / 2f, lz), new Vector3(laneWidth, lh, tread));
                 float uh = mid + (i + 1) * rise;
+                float uhEff = (i == count - 1) ? uh - .007f : uh;
                 float uz = turn - (i + .5f) * tread;
-                Surface("ReturnTread" + i, new Vector3(upperX, uh - rise / 2f, uz), new Vector3(laneWidth, rise, tread));
+                Surface("ReturnTread" + i, new Vector3(upperX, uhEff - rise / 2f, uz), new Vector3(laneWidth, rise, tread));
                 Hlp.Box(connected, "LowerNosing" + i, new Vector3(lowerX, lh + .003f, lz - tread / 2f + .012f), new Vector3(laneWidth, .006f, .023f), Hlp.silver);
-                Hlp.Box(connected, "ReturnNosing" + i, new Vector3(upperX, uh + .003f, uz + tread / 2f - .012f), new Vector3(laneWidth, .006f, .023f), Hlp.silver);
+                Hlp.Box(connected, "ReturnNosing" + i, new Vector3(upperX, uhEff + .003f, uz + tread / 2f - .012f), new Vector3(laneWidth, .006f, .023f), Hlp.silver);
             }
             Surface("MidLanding", new Vector3(0, mid - .075f, turn + landingDepth / 2f), new Vector3(width, .15f, landingDepth));
             var slabBottom = new Vector3(upperX, mid - .16f, turn);
@@ -217,10 +219,10 @@ namespace EEGWheelchairSimulator.Editor
             var slab = Hlp.Box(connected, "ReturnSupport", (slabBottom + slabTop) / 2f, new Vector3(laneWidth, .15f, Vector3.Distance(slabBottom, slabTop)), Hlp.stairTile);
             slab.localRotation = Quaternion.LookRotation(slabTop - slabBottom);
 
-            // Lower & Upper landing slabs bridging door thresholds
-            Surface("LowerApproach", new Vector3(0, -.09f, start / 2f), new Vector3(width, .18f, start));
-            Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .09f, start / 2f), new Vector3(laneWidth, .18f, start));
-            Surface("UpperBridge", new Vector3(0, Hlp.StoreyRise - .09f, .16f), new Vector3(width, .18f, .32f));
+            // Lower & Upper landing slabs bridging door thresholds (offset by a few mm to avoid Z-fighting with floor slabs)
+            Surface("LowerApproach", new Vector3(0, -.094f, start / 2f), new Vector3(width, .18f, start));
+            Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .097f, start / 2f), new Vector3(laneWidth, .18f, start));
+            Surface("UpperBridge", new Vector3(0, Hlp.StoreyRise - .099f, .16f), new Vector3(width, .18f, .32f));
 
             foreach (int side in new[] { -1, 1 })
             {
@@ -280,16 +282,17 @@ namespace EEGWheelchairSimulator.Editor
                 float lz = start + (i + .5f) * tread;
                 Surface("LowerTread" + i, new Vector3(lowerX, lh / 2f, lz), new Vector3(laneWidth, lh, tread));
                 float uh = mid + (i + 1) * rise;
+                float uhEff = (i == count - 1) ? uh - .007f : uh;
                 float uz = turn - (i + .5f) * tread;
-                Surface("ReturnTread" + i, new Vector3(upperX, uh - rise / 2f, uz), new Vector3(laneWidth, rise, tread));
+                Surface("ReturnTread" + i, new Vector3(upperX, uhEff - rise / 2f, uz), new Vector3(laneWidth, rise, tread));
             }
             Surface("MidLanding", new Vector3(0, mid - .075f, turn + landingDepth / 2f), new Vector3(width, .15f, landingDepth));
             var sb = new Vector3(upperX, mid - .15f, turn);
             var st = new Vector3(upperX, Hlp.StoreyRise - .15f, start);
             var slab = Hlp.Box(g, "ReturnSupport", (sb + st) / 2f, new Vector3(laneWidth, .14f, Vector3.Distance(sb, st)), Hlp.stairTile);
             slab.localRotation = Quaternion.LookRotation(st - sb);
-            Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .09f, start / 2f), new Vector3(laneWidth, .18f, start));
-            Surface("LowerApproach", new Vector3(lowerX, -.09f, start / 2f), new Vector3(laneWidth, .18f, start));
+            Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .097f, start / 2f), new Vector3(laneWidth, .18f, start));
+            Surface("LowerApproach", new Vector3(lowerX, -.094f, start / 2f), new Vector3(laneWidth, .18f, start));
 
             // Enclose 2F stair sides below 3F slab (y=0..4.42m); 3F opening gets VoidGuard + StairMouthGuard
             float shaftH = Hlp.StoreyRise - .08f;

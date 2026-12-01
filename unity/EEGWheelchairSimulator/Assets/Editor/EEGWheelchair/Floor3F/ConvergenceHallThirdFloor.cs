@@ -96,7 +96,6 @@ namespace EEGWheelchairSimulator.Editor
                 new Hlp.R(-17.2f,  3.5f, -14.8f, 21.5f), // East 319..322 corridor
                 new Hlp.R(-17.0f, 21.5f, -13.5f, 24.5f), // Brick Portal approach
                 new Hlp.R(  0.0f, 58.0f,   8.4f, 59.4f), // Open lobby outside WestStair & WestLift
-                new Hlp.R(  3.6f, 59.4f,   8.4f, 66.0f), // Top cap over WestLift block
                 new Hlp.R( -8.2f, 23.5f,   3.5f, 28.0f), // East lobby north of EastLift
                 new Hlp.R(  3.5f, 23.5f,  19.0f, 28.0f), // East lobby beside EastLift/EastStair/323
                 new Hlp.R( 17.0f, 18.4f,  19.0f, 23.5f), // SE corner beside EastStair

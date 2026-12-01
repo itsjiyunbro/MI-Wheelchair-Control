@@ -67,7 +67,7 @@ namespace EEGWheelchairSimulator.Editor
                 new Hlp.R(  0.0f, 59.4f,   3.6f, 66.0f),   // West stairwell continuous shaft
             };
 
-            var uBreaks = new[] { -28f, -27.5f, -24.5f, -19.5f, -15.5f, -14.5f, -13.5f, -11f, -10.5f, -6.5f, -6f, -1f, 0f, 2f, 3.6f, 7f, 8.4f, 8.45f, 8.5f, 13f, 13.5f, 14.8f, 15.5f, 17f, 18.5f, 21.5f, 22f };
+            var uBreaks = new[] { -28f, -27.5f, -24.5f, -19.5f, -15.5f, -14.5f, -13.5f, -11f, -10.5f, -6.5f, -6f, -1f, 0f, 1.6f, 2f, 3.6f, 7f, 8.4f, 8.45f, 8.5f, 13f, 13.5f, 14.8f, 15.5f, 17f, 18.5f, 21.5f, 22f };
             var vBreaks = new[] { 4.5f, 13.5f, 16.5f, 17f, 18.4f, 21f, 23.5f, 24.5f, 25.5f, 26.5f, 29f, 34f, 34.616f, 34.8f, 35f, 40f, 41.5f, 42.5f, 44.5f, 49f, 49.5f, 50f, 50.5f, 52.5f, 53f, 54.5f, 54.8f, 55f, 57f, 57.2f, 57.5f, 59f, 59.4f, 66f };
             var floors = P.Group(root, "Floors");
 
@@ -80,7 +80,7 @@ namespace EEGWheelchairSimulator.Editor
                     if (!domains.Any(r => r.Contains(u, v))) continue;
 
                     var patch = new Hlp.R(u0, v0, u1, v1);
-                    bool bluebellTopWood = u >= 2.0f && u <= 3.6f && v >= 29.0f && v <= 34.616f;
+                    bool bluebellTopWood = u >= 1.6f && u <= 3.6f && v >= 29.0f && v <= 34.616f;
                     if (!bluebellTopWood && !floorHoles.Any(r => r.Contains(u, v)))
                     {
                         var slab = Hlp.Rect(floors, $"Floor_{i}_{j}", patch, -.09f, .18f, Hlp.tile);
@@ -105,7 +105,6 @@ namespace EEGWheelchairSimulator.Editor
                 new Hlp.R( -6.0f, 24.5f,  -1.0f, 26.5f), // East service stair alcove ceiling
                 new Hlp.R( -1.0f, 13.5f,   2.0f, 35.0f), // East gallery corridor (210/WC-E/209 vs 212..214)
                 new Hlp.R(  0.0f, 35.0f,   4.0f, 59.4f), // Main E-W corridor north of 201 & WestStair
-                new Hlp.R(  3.6f, 59.4f,   8.4f, 66.0f), // Top cap over WestLift block
                 new Hlp.R(  0.0f, 57.5f,   8.45f, 59.4f),// Corridor east of WestStair/WestLift
                 new Hlp.R(  8.4f, 55.0f,  18.5f, 57.5f), // 202 <-> 203 exit corridor
                 new Hlp.R( 13.5f, 54.5f,  18.5f, 55.0f), // Fill strip along 202 V1
