@@ -128,13 +128,13 @@ namespace EEGWheelchairSimulator.Editor
             // Hillside retaining plinth beneath the North half (u=-29.5..-0.35) up to 2F bottom (y=8.92m)
             float fullPlinthH = Hlp.StoreyRise * 2f - .08f;
             float plinthMidY = -Hlp.StoreyRise + fullPlinthH / 2f;
-            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-14.925f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 29.15f), Hlp.concrete);
+            Hlp.Box(site, "NorthHillsidePlinth", Hlp.At(-14.925f, 33.0f, plinthMidY), new Vector3(69.0f, fullPlinthH, 29.15f), Hlp.stone);
 
             var groundGo = GameObject.Find("Ground");
             Material groundMat = groundGo ? groundGo.GetComponent<Renderer>().sharedMaterial : Hlp.stone;
-            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-34.0f, -4.0f, 0.0f, 70.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
-            Hlp.Rect(site, "CampusGroundApronWest", new Hlp.R(-30.0f, 66.0f, 42.0f, 72.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
-            Hlp.Rect(site, "CampusGroundApronEast", new Hlp.R(-30.0f, -6.0f, 42.0f, 0.0f), -Hlp.StoreyRise - .035f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronNorth", new Hlp.R(-34.0f, -4.0f, -0.5f, 70.0f), -Hlp.StoreyRise - .039f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronWest", new Hlp.R(-0.5f, 66.0f, 42.0f, 72.0f), -Hlp.StoreyRise - .039f, .02f, groundMat);
+            Hlp.Rect(site, "CampusGroundApronEast", new Hlp.R(-0.5f, -6.0f, 42.0f, 0.0f), -Hlp.StoreyRise - .039f, .02f, groundMat);
         }
 
         static void ConnectUpperStairs(GameObject first, GameObject second)
@@ -179,10 +179,11 @@ namespace EEGWheelchairSimulator.Editor
                 float lz = start + (i + .5f) * tread;
                 Surface("LowerTread" + i, new Vector3(lowerX, lh / 2f, lz), new Vector3(laneWidth, lh, tread));
                 float uh = mid + (i + 1) * rise;
+                float uhEff = (i == count - 1) ? uh - .007f : uh;
                 float uz = turn - (i + .5f) * tread;
-                Surface("ReturnTread" + i, new Vector3(upperX, uh - rise / 2f, uz), new Vector3(laneWidth, rise, tread));
+                Surface("ReturnTread" + i, new Vector3(upperX, uhEff - rise / 2f, uz), new Vector3(laneWidth, rise, tread));
                 Hlp.Box(connected, "LowerNosing" + i, new Vector3(lowerX, lh + .003f, lz - tread / 2f + .012f), new Vector3(laneWidth, .006f, .023f), Hlp.silver);
-                Hlp.Box(connected, "ReturnNosing" + i, new Vector3(upperX, uh + .003f, uz + tread / 2f - .012f), new Vector3(laneWidth, .006f, .023f), Hlp.silver);
+                Hlp.Box(connected, "ReturnNosing" + i, new Vector3(upperX, uhEff + .003f, uz + tread / 2f - .012f), new Vector3(laneWidth, .006f, .023f), Hlp.silver);
             }
             Surface("MidLanding", new Vector3(0, mid - .075f, turn + landingDepth / 2f), new Vector3(width, .15f, landingDepth));
             var slabBottom = new Vector3(upperX, mid - .16f, turn);
@@ -190,9 +191,9 @@ namespace EEGWheelchairSimulator.Editor
             var slab = Hlp.Box(connected, "ReturnSupport", (slabBottom + slabTop) / 2f, new Vector3(laneWidth, .15f, Vector3.Distance(slabBottom, slabTop)), Hlp.stairTile);
             slab.localRotation = Quaternion.LookRotation(slabTop - slabBottom);
 
-            Surface("LowerApproach", new Vector3(0, -.09f, start / 2f), new Vector3(width, .18f, start));
-            Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .09f, start / 2f), new Vector3(laneWidth, .18f, start));
-            Surface("UpperBridge", new Vector3(0, Hlp.StoreyRise - .09f, .16f), new Vector3(width, .18f, .32f));
+            Surface("LowerApproach", new Vector3(0, -.094f, start / 2f), new Vector3(width, .18f, start));
+            Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .097f, start / 2f), new Vector3(laneWidth, .18f, start));
+            Surface("UpperBridge", new Vector3(0, Hlp.StoreyRise - .099f, .16f), new Vector3(width, .18f, .32f));
 
             foreach (int side in new[] { -1, 1 })
             {
