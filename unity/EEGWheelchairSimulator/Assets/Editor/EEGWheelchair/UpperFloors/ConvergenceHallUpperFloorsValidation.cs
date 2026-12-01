@@ -175,8 +175,8 @@ namespace EEGWheelchairSimulator.Editor
             foreach (var door in f2.GetComponentsInChildren<InteractiveDoor>())
             {
                 string label = door.Label ?? "";
-                Require(!label.Contains("EXIT") && !label.Contains("비상구") && !label.Contains("출입구") && !label.Contains("212") && !label.Contains("215"),
-                    "Exterior exit or locked RC entrance must not be openable: " + label);
+                Require(!label.Contains("EXIT") && !label.Contains("비상구") && !label.Contains("출입구") && !label.Contains("212") && !label.Contains("215") && !label.Contains("216"),
+                    "Exterior exit or locked RC/server entrance must not be openable: " + label);
             }
             var blockers2F = new[]
             {
@@ -191,6 +191,7 @@ namespace EEGWheelchairSimulator.Editor
                 new Vector2(  8.5f, 41.0f),
                 new Vector2(  4.5f, 16.5f),
                 new Vector2( 11.2f, 16.5f),
+                new Vector2( 19.25f, 25.5f),
             };
             foreach (var p in blockers2F)
                 Require(!guard.CanOccupy(Hlp.World(f2.transform, p.x, p.y, .5f), Quaternion.identity),
