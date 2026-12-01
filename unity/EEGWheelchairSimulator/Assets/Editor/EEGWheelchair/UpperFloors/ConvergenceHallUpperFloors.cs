@@ -273,7 +273,7 @@ namespace EEGWheelchairSimulator.Editor
 
             void Surface(string n, Vector3 pos, Vector3 size)
             {
-                var s = Hlp.Box(g, n, pos, size, Hlp.stairTile);
+                var s = Hlp.Box(g, n, pos, size, Hlp.stone);
                 s.gameObject.AddComponent<BoxCollider>();
             }
 
@@ -290,10 +290,12 @@ namespace EEGWheelchairSimulator.Editor
             Surface("MidLanding", new Vector3(0, mid - .075f, turn + landingDepth / 2f), new Vector3(width, .15f, landingDepth));
             var sb = new Vector3(upperX, mid - .15f, turn);
             var st = new Vector3(upperX, Hlp.StoreyRise - .15f, start);
-            var slab = Hlp.Box(g, "ReturnSupport", (sb + st) / 2f, new Vector3(laneWidth, .14f, Vector3.Distance(sb, st)), Hlp.stairTile);
+            var slab = Hlp.Box(g, "ReturnSupport", (sb + st) / 2f, new Vector3(laneWidth, .14f, Vector3.Distance(sb, st)), Hlp.stone);
             slab.localRotation = Quaternion.LookRotation(st - sb);
             Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .097f, start / 2f), new Vector3(laneWidth, .18f, start));
             Surface("LowerApproach", new Vector3(lowerX, -.094f, start / 2f), new Vector3(laneWidth, .18f, start));
+            Hlp.Box(g, "TopTactilePad", new Vector3(0, Hlp.StoreyRise + .004f, -.25f), new Vector3(width - .12f, .008f, .34f), Hlp.yellow);
+            Hlp.Box(g, "BottomTactilePad", new Vector3(0, .004f, -.25f), new Vector3(width - .12f, .008f, .34f), Hlp.yellow);
 
             // Enclose 2F stair sides below 3F slab (y=0..4.42m); 3F opening gets VoidGuard + StairMouthGuard
             float shaftH = Hlp.StoreyRise - .08f;
