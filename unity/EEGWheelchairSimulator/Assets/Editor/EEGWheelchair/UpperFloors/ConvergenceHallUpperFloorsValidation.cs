@@ -228,8 +228,8 @@ namespace EEGWheelchairSimulator.Editor
             foreach (var door in f2.GetComponentsInChildren<InteractiveDoor>().Concat(f3.GetComponentsInChildren<InteractiveDoor>()))
             {
                 string label = door.Label ?? "";
-                Require(!label.Contains("EXIT") && !label.Contains("비상구") && !label.Contains("출입구") && !label.Contains("212") && !label.Contains("215"),
-                    "Exterior exit or locked RC entrance must not be openable: " + label);
+                Require(!label.Contains("EXIT") && !label.Contains("비상구") && !label.Contains("출입구") && !label.Contains("212") && !label.Contains("215") && !label.Contains("216"),
+                    "Exterior exit or locked RC/server entrance must not be openable: " + label);
             }
 
             // Locked exits & stairs must physically block the wheelchair footprint
@@ -245,8 +245,9 @@ namespace EEGWheelchairSimulator.Editor
                 new Vector2( 15.0f, 34.8f), // Void2F V0 wall/guard
                 new Vector2(  8.5f, 41.0f), // Void2F U0 container/guard
                 new Vector2( -8.5f, 52.92f),// Open2F3FStair 2F lower mouth guard
-                new Vector2(  4.5f, 16.5f), // 212 locked entrance
+                new Vector2(  4.5f, 16.5f), // 212 locked wall
                 new Vector2( 11.2f, 16.5f), // 215 locked double glass entrance
+                new Vector2( 19.25f, 25.5f),// 216 locked server room door
             };
             foreach (var p in blockers2F)
                 Require(!guard.CanOccupy(Hlp.World(f2.transform, p.x, p.y, .5f), Quaternion.identity),
@@ -400,9 +401,14 @@ namespace EEGWheelchairSimulator.Editor
             var shots = new (Transform floor, Vector3 eye, Vector3 look, string file)[]
             {
                 (f2.transform, new Vector3(0.5f, 49.0f, 1.6f), new Vector3(4.5f, 34.0f, 1.4f), "2F_201Containers.png"),
+                (f2.transform, new Vector3(1.2f, 32.5f, 1.55f), new Vector3(3.8f, 37.5f, 1.40f), "2F_201ScreenWallView.png"),
+                (f2.transform, new Vector3(1.5f, 51.0f, 1.55f), new Vector3(5.8f, 60.0f, 1.45f), "2F_WestLiftAndContainers.png"),
                 (f2.transform, new Vector3(10.5f, 27.5f, 1.6f), new Vector3(10.5f, 19.5f, 1.4f), "2F_NorthLiftAndStair.png"),
                 (f2.transform, new Vector3(0.5f, 58.2f, 1.6f), new Vector3(6.0f, 62.5f, 1.4f), "2F_WestLiftHall.png"),
                 (f2.transform, new Vector3(5.2f, 26.8f, 1.6f), new Vector3(8.5f, 16.5f, 1.5f), "2F_211LoungeAnd212Locked.png"),
+                (f2.transform, new Vector3(4.0f, 30.2f, 1.55f), new Vector3(4.5f, 16.5f, 1.35f), "2F_211LobbyPhotoView.png"),
+                (f2.transform, new Vector3(16.0f, 28.2f, 1.55f), new Vector3(19.6f, 25.5f, 1.35f), "2F_216ServerAndExit.png"),
+                (f2.transform, new Vector3(11.25f, 18.1f, 1.55f), new Vector3(11.25f, 16.5f, 1.85f), "2F_215RCCollegeDoor.png"),
                 (f2.transform, new Vector3(-11.5f, 46.5f, 1.6f), new Vector3(-8.5f, 51.0f, 1.4f), "2F_Lounge204AndOpenStair.png"),
                 (f2.transform, new Vector3(2.0f, 31.8f, 1.5f), new Vector3(13.0f, 41.0f, .8f), "2F_BluebellTopToVoid.png"),
                 (f3.transform, new Vector3(-15.25f, 25.0f, 1.6f), new Vector3(-15.25f, 46.0f, 1.4f), "3F_MainLobbyAnd318.png"),

@@ -234,7 +234,8 @@ namespace EEGWheelchairSimulator.Editor
             }
             Hlp.AddStairRail(connected, new Vector3(-width / 2f + .05f, mid, depth - .065f), new Vector3(width / 2f - .05f, mid, depth - .065f));
 
-            var upperDoorObj = upperDetails.Find(east ? "NorthStairwell/StairDoor" : "SouthStairwell");
+            var upperDoorObj = upperDetails.Find(east ? "NorthStairwell/StairDoor" : "SouthStairwell/StairDoor")
+                ?? upperDetails.Find(east ? "NorthStairwell/StairDoor" : "SouthStairwell");
             var upperDoor = upperDoorObj ? upperDoorObj.GetComponent<InteractiveDoor>() : null;
             var path = new[]
             {

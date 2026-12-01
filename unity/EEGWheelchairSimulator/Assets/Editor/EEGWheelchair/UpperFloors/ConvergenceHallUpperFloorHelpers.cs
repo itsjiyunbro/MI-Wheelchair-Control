@@ -22,7 +22,7 @@ namespace EEGWheelchairSimulator.Editor
             public bool Contains(float u, float v) => u > u0 + .0001f && u < u1 - .0001f && v > v0 + .0001f && v < v1 - .0001f;
         }
 
-        public static Material white, navy, black, silver, stone, tile, wood, concrete, mint, glass, lamp, red, green, brick, stairTile, yellow;
+        public static Material white, navy, black, silver, stone, tile, wood, concrete, mint, glass, frostedGlass, lamp, red, green, brick, stairTile, yellow;
         public static Material contBlue, contGray, contNavy, contWhite, meshCeil, chairOak, chairCream;
         public static Font font;
         public static int obstacle;
@@ -60,6 +60,7 @@ namespace EEGWheelchairSimulator.Editor
             wood = Surface("1F_Oak", new Color(1.13f, 1.08f, 1), "BluebellOakTexture", 1.4f);
             concrete = Surface("1F_Concrete", new Color(.79f, .80f, .77f), "B112ConcreteGrain", 2.4f);
             mint = Surface("1F_PrivacyFilm", new Color(.57f, .72f, .68f));
+            frostedGlass = Surface("1F_FrostedExitGlass", new Color(.74f, .81f, .79f));
             glass = AssetDatabase.LoadAssetAtPath<Material>(Mats + "ClearCorridorGlass.mat")
                  ?? AssetDatabase.LoadAssetAtPath<Material>(Mats + "BluebellRailGlass.mat");
             lamp = Surface("1F_LampDiffuser", new Color(.98f, .98f, .95f));
@@ -122,7 +123,7 @@ namespace EEGWheelchairSimulator.Editor
             return g;
         }
 
-        public static void Panel(Transform g, string name, float a, float b, bool glazed, Material solid = null)
+        public static void Panel(Transform g, string name, float a, float b, bool glazed, Material solid = null, bool frosted = false)
         {
             if (b - a < .01f) return;
             float mid = (a + b) / 2, w = b - a;
@@ -130,9 +131,10 @@ namespace EEGWheelchairSimulator.Editor
                 Box(g, name, new Vector3(mid, H / 2, .065f), new Vector3(w, H, .13f), solid ? solid : white, true);
             else
             {
-                Box(g, name + "GlassLow", new Vector3(mid, .14f, .062f), new Vector3(w, .25f, .020f), glass);
-                Box(g, name + "Privacy", new Vector3(mid, 1.31f, .063f), new Vector3(w, 2.08f, .022f), mint);
-                Box(g, name + "GlassHigh", new Vector3(mid, 2.60f, .062f), new Vector3(w, .49f, .020f), glass);
+                var bandMat = frosted ? frostedGlass : glass;
+                Box(g, name + "GlassLow", new Vector3(mid, .14f, .062f), new Vector3(w, .25f, .020f), bandMat);
+                Box(g, name + "Privacy", new Vector3(mid, 1.31f, .063f), new Vector3(w, 2.08f, .022f), frosted ? frostedGlass : mint);
+                Box(g, name + "GlassHigh", new Vector3(mid, 2.60f, .062f), new Vector3(w, .49f, .020f), bandMat);
                 var barrier = g.gameObject.AddComponent<BoxCollider>();
                 barrier.center = new Vector3(mid, H / 2, .065f);
                 barrier.size = new Vector3(w, H, .13f);
@@ -168,7 +170,7 @@ namespace EEGWheelchairSimulator.Editor
             Box(g, "CardReader", new Vector3(x, 1.15f, -.043f), new Vector3(.075f, .13f, .04f), black);
         }
 
-        public static InteractiveDoor Door(Transform p, string floorTag, string code, string korean, string english, float width, bool clear = false, bool glazedWall = false, bool addPlaque = true, float initial = 0f, bool auto = false, bool locked = false)
+        public static InteractiveDoor Door(Transform p, string floorTag, string code, string korean, string english, float width, bool clear = false, bool glazedWall = false, bool addPlaque = true, float initial = 0f, bool auto = false, bool locked = false, bool frosted = false)
         {
             const float dh = 2.30f;
             float leafWidth = width > 1.3f ? width / 2 : width;
@@ -179,12 +181,13 @@ namespace EEGWheelchairSimulator.Editor
             var motions = new List<InteractiveDoor.Motion>();
             var colliders = new List<BoxCollider>();
             int leaves = width > 1.3f ? 2 : 1;
+            var leafMat = frosted ? frostedGlass : (clear ? glass : white);
             for (int i = 0; i < leaves; i++)
             {
                 float x = leaves == 1 ? 0 : (i == 0 ? -1 : 1) * width / 4;
                 var leaf = P.Group(p, "Leaf" + i);
                 leaf.localPosition = new Vector3(x, 0, 0);
-                Box(leaf, "Surface", new Vector3(0, dh / 2, .025f), new Vector3(leafWidth - .014f, dh - .01f, .045f), clear ? glass : white);
+                Box(leaf, "Surface", new Vector3(0, dh / 2, .025f), new Vector3(leafWidth - .014f, dh - .01f, .045f), leafMat);
                 if (clear)
                 {
                     foreach (int s in new[] { -1, 1 }) Box(leaf, "Stile" + s, new Vector3(s * (leafWidth / 2 - .025f), dh / 2, 0), new Vector3(.05f, dh, .075f), black);
@@ -241,10 +244,10 @@ namespace EEGWheelchairSimulator.Editor
             var f = Face(parent, name, at, yaw);
             float w = Mathf.Min(1.7f, Mathf.Max(.9f, length - .3f));
             float half = w / 2 + .05f;
-            Panel(f, "Left", -length / 2, -half, true);
-            Panel(f, "Right", half, length / 2, true);
+            Panel(f, "Left", -length / 2, -half, true, frosted: true);
+            Panel(f, "Right", half, length / 2, true, frosted: true);
             var d = P.Group(f, "LockedExitDoor");
-            Door(d, floorTag, "EXIT", subtitle, "Exit", w, clear: true, glazedWall: true, addPlaque: false, locked: true);
+            Door(d, floorTag, "EXIT", subtitle, "Exit", w, clear: true, glazedWall: true, addPlaque: false, locked: true, frosted: true);
             ExitSign(d, new Vector3(0, 2.65f, -.035f));
         }
 
@@ -258,14 +261,14 @@ namespace EEGWheelchairSimulator.Editor
         }
 
         public static Transform Room(Transform architecture, Transform roofs, string floorTag, string code, R r, string edge,
-            string korean = "", string english = "", bool glaze = false, bool doubles = false, Material front = null, float doorOffset = 0f, bool clearDoor = false)
+            string korean = "", string english = "", bool glaze = false, bool doubles = false, Material front = null, float doorOffset = 0f, bool clearDoor = false, bool locked = false)
         {
             var room = P.Group(architecture, "Room" + code);
             float u = (r.u0 + r.u1) / 2, v = (r.v0 + r.v1) / 2;
-            Wall(room, "U0", At(r.u0, v), 180, r.v1 - r.v0, floorTag, edge == "u0" ? code : null, korean, english, edge == "u0" && glaze, doorOffset, doubles, edge == "u0" ? front : null, clearDoor);
-            Wall(room, "U1", At(r.u1, v), 0, r.v1 - r.v0, floorTag, edge == "u1" ? code : null, korean, english, edge == "u1" && glaze, doorOffset, doubles, edge == "u1" ? front : null, clearDoor);
-            Wall(room, "V0", At(u, r.v0), -90, r.u1 - r.u0, floorTag, edge == "v0" ? code : null, korean, english, edge == "v0" && glaze, doorOffset, doubles, edge == "v0" ? front : null, clearDoor);
-            Wall(room, "V1", At(u, r.v1), 90, r.u1 - r.u0, floorTag, edge == "v1" ? code : null, korean, english, edge == "v1" && glaze, doorOffset, doubles, edge == "v1" ? front : null, clearDoor);
+            Wall(room, "U0", At(r.u0, v), 180, r.v1 - r.v0, floorTag, edge == "u0" ? code : null, korean, english, edge == "u0" && glaze, doorOffset, doubles, edge == "u0" ? front : null, clearDoor, locked);
+            Wall(room, "U1", At(r.u1, v), 0, r.v1 - r.v0, floorTag, edge == "u1" ? code : null, korean, english, edge == "u1" && glaze, doorOffset, doubles, edge == "u1" ? front : null, clearDoor, locked);
+            Wall(room, "V0", At(u, r.v0), -90, r.u1 - r.u0, floorTag, edge == "v0" ? code : null, korean, english, edge == "v0" && glaze, doorOffset, doubles, edge == "v0" ? front : null, clearDoor, locked);
+            Wall(room, "V1", At(u, r.v1), 90, r.u1 - r.u0, floorTag, edge == "v1" ? code : null, korean, english, edge == "v1" && glaze, doorOffset, doubles, edge == "v1" ? front : null, clearDoor, locked);
             Rect(roofs, "Room" + code + "Ceiling", r, H + .05f, .10f, white);
             return room;
         }
@@ -376,9 +379,9 @@ namespace EEGWheelchairSimulator.Editor
         }
 
         public static Transform UtilityOrServerRoom(Transform architecture, Transform roofs, string floorTag, string code, R bounds,
-            string entrance, string korean, string english, bool racks = true)
+            string entrance, string korean, string english, bool racks = true, bool locked = false)
         {
-            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, false);
+            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, false, locked: locked);
             float cu = (bounds.u0 + bounds.u1) / 2f, cv = (bounds.v0 + bounds.v1) / 2f;
             float uSize = bounds.u1 - bounds.u0, vSize = bounds.v1 - bounds.v0;
             float yaw = entrance == "v0" ? -90 : entrance == "v1" ? 90 : entrance == "u0" ? 180 : 0;
@@ -529,7 +532,10 @@ namespace EEGWheelchairSimulator.Editor
             hall.localPosition = At(6, 59.4f);
             hall.localRotation = Quaternion.Euler(0, -90, 0);
             hall.localScale = Vector3.one;
-            var finish = AssetDatabase.LoadAssetAtPath<Material>(Mats + "WestLiftPhotoWhite.mat");
+            var finish = white;
+            var westPhotoMat = AssetDatabase.LoadAssetAtPath<Material>(Mats + "WestLiftPhotoWhite.mat");
+            foreach (var r in hall.GetComponentsInChildren<MeshRenderer>(true))
+                if (westPhotoMat && r.sharedMaterial == westPhotoMat) r.sharedMaterial = white;
             const float depth = 5.976f, width = 4.32f;
             Box(hall, "CoreLeftWall", new Vector3(-width / 2 + .06f, H / 2, depth / 2), new Vector3(.12f, H, depth), finish, true);
             Box(hall, "CoreRightWall", new Vector3(width / 2 - .06f, H / 2, depth / 2), new Vector3(.12f, H, depth), finish, true);
@@ -557,23 +563,34 @@ namespace EEGWheelchairSimulator.Editor
             stair.localPosition = At(1.8f, 59.4f);
             stair.localRotation = Quaternion.Euler(0, -90, 0);
             stair.localScale = Vector3.one;
-            foreach (string name in new[] { "SwitchbackStairs", "UnderStairStorage", "Landing", "StairFlightBlocker" })
-                stair.Find(name).gameObject.SetActive(false);
+            foreach (string name in new[] { "SwitchbackStairs", "UnderStairStorage", "Landing", "StairFlightBlocker", "DoorFrameLeft", "DoorFrameRight", "DoorFrameTop", "StairSign", "StairSignBacking" })
+            {
+                var sub = stair.Find(name);
+                if (sub) sub.gameObject.SetActive(false);
+            }
             foreach (string name in new[] { "ExitMarker", "ExitMarkerBacking" })
             {
                 var sign = stair.Find(name);
                 if (sign) sign.gameObject.SetActive(false);
             }
             const float sw = 3.528f, sh = 4.55f, stairDepth = 6.60f;
-            var frameTop = stair.Find("DoorFrameTop");
             var originalLintel = stair.Find("Lintel");
-            float headBottom = frameTop.localPosition.y + frameTop.localScale.y / 2 - .018f;
-            var doorSurroundFinish = stair.Find("FrontLeftPier").GetComponent<Renderer>().sharedMaterial;
+            var doorSurroundFinish = white;
             architecture.Find("WestCoreDivider/Wall").GetComponent<Renderer>().sharedMaterial = doorSurroundFinish;
-            Box(stair, "StairDoorHeadWall", new Vector3(0, (H + headBottom) / 2, .06f),
-                new Vector3(originalLintel.localScale.x, H - headBottom, .12f), doorSurroundFinish, true);
-            originalLintel.gameObject.SetActive(false);
-            stair.Find("LintelCollision").gameObject.SetActive(false);
+            if (originalLintel) originalLintel.gameObject.SetActive(false);
+            var lintelCol = stair.Find("LintelCollision");
+            if (lintelCol) lintelCol.gameObject.SetActive(false);
+            foreach (string pierName in new[] { "FrontLeftPier", "FrontRightPier" })
+            {
+                var pier = stair.Find(pierName);
+                if (pier) pier.GetComponent<Renderer>().sharedMaterial = white;
+            }
+            Panel(stair, "StairLeftWall", -.92f, -.18f, false);
+            Panel(stair, "StairRightWall", .88f, .92f, false);
+            var stairDoor = P.Group(stair, "StairDoor");
+            stairDoor.localPosition = new Vector3(.35f, 0, 0);
+            Door(stairDoor, floorTag, "STAIR", "계단실", "Stair", 1.0f, addPlaque: false);
+            ExitSign(stairDoor, new Vector3(0, 2.55f, -.035f));
             const float facadeDepth = .12f;
             float sideCentre = (stairDepth + facadeDepth) / 2;
             float sideDepth = stairDepth - facadeDepth;
@@ -582,13 +599,6 @@ namespace EEGWheelchairSimulator.Editor
             Box(stair, "BackWall", new Vector3(0, sh / 2, stairDepth - .06f), new Vector3(sw - .24f, sh, .12f), white, true);
             Box(stair, "HighFrontWall", new Vector3(0, (H + sh) / 2, .06f), new Vector3(sw, sh - H, .12f), white, true);
             if (buildCeiling) Box(stair, "StairwellCeiling", new Vector3(0, sh + .05f, stairDepth / 2), new Vector3(sw, .1f, stairDepth), white);
-            var stairDoor = stair.GetComponent<InteractiveDoor>();
-            if (stairDoor)
-            {
-                var sSerial = new SerializedObject(stairDoor);
-                sSerial.FindProperty("doorLabel").stringValue = floorTag + " 서쪽 계단실 문";
-                sSerial.ApplyModifiedPropertiesWithoutUndo();
-            }
             Wall(architecture, "WestStairOuterFill", At(.018f, 59.4f), -90, .036f, floorTag);
             Wall(architecture, "WestStairInnerFill", At(3.582f, 59.4f), -90, .036f, floorTag, solid: doorSurroundFinish);
         }

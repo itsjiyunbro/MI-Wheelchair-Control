@@ -206,9 +206,6 @@ namespace EEGWheelchairSimulator.Editor
             for (float v = 26f; v <= 50f; v += 3.5f) Hlp.Downlight(details, -15.25f, v, onNavy: true);
             for (float v = 5f; v <= 20f; v += 3.5f) Hlp.Downlight(details, -16.0f, v);
             for (float u = -18f; u <= 13f; u += 4.0f) Hlp.Downlight(details, u, 55.8f);
-            Hlp.FireExtinguisher(details, -14.0f, 42.5f);
-            Hlp.FireExtinguisher(details, 4.0f, 25.7f);
-            Hlp.FireExtinguisher(details, 9.0f, 57.5f);
         }
 
         static void Split318(Transform architecture, Transform roofs, Transform details)
