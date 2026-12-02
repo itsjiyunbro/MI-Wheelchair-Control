@@ -111,6 +111,7 @@ namespace EEGWheelchairSimulator.Editor
                 "Details/UpperStairLandingHeader",
                 "Details/UpperGalleryStub",
                 "Details/UpperBluebell/LandingSofa",
+                "Details/UpperBluebell/TallWindowWall",
             })
             {
                 var obj = first.transform.Find(path);
@@ -129,6 +130,15 @@ namespace EEGWheelchairSimulator.Editor
 
             var site = new GameObject("ConvergenceHallSiteExtensions").transform;
             site.position = first.position;
+
+            // Keep 1F Bluebell tall glazing only up to 1F ceiling (y=4.42m) so clear glass doesn't poke into 2F above UpperLanding
+            var glass1F = AssetDatabase.LoadAssetAtPath<Material>(Hlp.Mats + "BluebellRailGlass.mat") ?? Hlp.glass;
+            for (int i = 0; i < 5; i++)
+            {
+                float uWin = 14.8f - (i * 2.6f + 1.25f);
+                Hlp.Box(site, "Bluebell1FWindowPane_" + i, Hlp.At(uWin, 34.71f, 2.21f), new Vector3(.025f, 4.42f, 2.55f), glass1F);
+                Hlp.Box(site, "Bluebell1FWindowMullion_" + i, Hlp.At(14.8f - i * 2.6f, 34.71f, 2.21f), new Vector3(.09f, 4.42f, .09f), Hlp.black);
+            }
 
             // Cap uncovered 1F podium roofs (u=19..37 where 2F steps back) so 1F classrooms aren't open-top from exterior views.
             float podiumRoofY = Hlp.H + .05f;
@@ -294,24 +304,32 @@ namespace EEGWheelchairSimulator.Editor
             slab.localRotation = Quaternion.LookRotation(st - sb);
             Surface("UpperLanding", new Vector3(upperX, Hlp.StoreyRise - .097f, start / 2f), new Vector3(laneWidth, .18f, start));
             Surface("LowerApproach", new Vector3(lowerX, -.094f, start / 2f), new Vector3(laneWidth, .18f, start));
-            Hlp.Box(g, "TopTactilePad", new Vector3(0, Hlp.StoreyRise + .004f, -.25f), new Vector3(width - .12f, .008f, .34f), Hlp.yellow);
-            Hlp.Box(g, "BottomTactilePad", new Vector3(0, .004f, -.25f), new Vector3(width - .12f, .008f, .34f), Hlp.yellow);
+            Hlp.Box(g, "TopTactilePad", new Vector3(upperX, Hlp.StoreyRise + .004f, -.25f), new Vector3(laneWidth, .008f, .34f), Hlp.yellow);
+            Hlp.Box(g, "BottomTactilePad", new Vector3(lowerX, .004f, -.25f), new Vector3(laneWidth, .008f, .34f), Hlp.yellow);
 
-            // Enclose 2F stair sides below 3F slab (y=0..4.42m); 3F opening gets VoidGuard + StairMouthGuard
+            // Open stair beneath 3F (no opaque boxing walls around Lounge204 per real 2F photo; keep clean ceiling-level shaft apron + invisible obstacle colliders)
             float shaftH = Hlp.StoreyRise - .08f;
-            Hlp.Box(g, "StairWallNorth", new Vector3(-width / 2f - .06f, shaftH / 2f, depth / 2f), new Vector3(.12f, shaftH, depth), Hlp.white, true);
-            Hlp.Box(g, "StairWallSouth", new Vector3( width / 2f + .06f, shaftH / 2f, depth / 2f), new Vector3(.12f, shaftH, depth), Hlp.white, true);
-            Hlp.Box(g, "StairWallEast",  new Vector3(0, shaftH / 2f, depth + .06f), new Vector3(width + .24f, shaftH, .12f), Hlp.white, true);
-            var guard2F = Hlp.Box(g, "WheelchairGuard2F", new Vector3(0, .55f, .08f), new Vector3(width + .2f, 1.10f, .12f), Hlp.white, true);
-            guard2F.GetComponent<Renderer>().enabled = false;
-            var guard3F = Hlp.Box(g, "WheelchairGuard3F", new Vector3(0, Hlp.StoreyRise + .55f, .08f), new Vector3(width + .2f, 1.10f, .12f), Hlp.white, true);
-            guard3F.GetComponent<Renderer>().enabled = false;
+            Hlp.Box(g, "CeilingApronNorth", new Vector3(-width / 2f - .06f, (Hlp.H + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - Hlp.H, depth), Hlp.white);
+            Hlp.Box(g, "CeilingApronEast",  new Vector3(0, (Hlp.H + shaftH) / 2f, depth + .06f), new Vector3(width + .24f, shaftH - Hlp.H, .12f), Hlp.white);
+            foreach (var (bn, bPos, bSz) in new[]
+            {
+                ("StairBlockerNorth", new Vector3(-width / 2f - .06f, 1.1f, depth / 2f), new Vector3(.12f, 2.2f, depth)),
+                ("StairBlockerEast",  new Vector3(0, 1.1f, depth + .06f), new Vector3(width + .24f, 2.2f, .12f)),
+                ("WheelchairGuard2F", new Vector3(0, .55f, .08f), new Vector3(width + .2f, 1.10f, .12f)),
+                ("WheelchairGuard3F", new Vector3(0, Hlp.StoreyRise + .55f, .08f), new Vector3(width + .2f, 1.10f, .12f)),
+            })
+            {
+                var blk = Hlp.Box(g, bn, bPos, bSz, Hlp.white, true);
+                blk.GetComponent<Renderer>().enabled = false;
+            }
 
             Hlp.AddStairRail(g, new Vector3(lowerX - laneWidth / 2f + .05f, 0, start), new Vector3(lowerX - laneWidth / 2f + .05f, mid, turn));
             Hlp.AddStairRail(g, new Vector3(lowerX + laneWidth / 2f - .05f, 0, start), new Vector3(lowerX + laneWidth / 2f - .05f, mid, turn));
             Hlp.AddStairRail(g, new Vector3(upperX - laneWidth / 2f + .05f, mid, turn), new Vector3(upperX - laneWidth / 2f + .05f, Hlp.StoreyRise, 0));
             Hlp.AddStairRail(g, new Vector3(upperX + laneWidth / 2f - .05f, mid, turn), new Vector3(upperX + laneWidth / 2f - .05f, Hlp.StoreyRise, 0));
             Hlp.AddStairRail(g, new Vector3(-width / 2f + .05f, mid, depth - .06f), new Vector3(width / 2f - .05f, mid, depth - .06f));
+            Hlp.AddStairRail(g, new Vector3(lowerX - laneWidth / 2f + .05f, mid, turn), new Vector3(lowerX - laneWidth / 2f + .05f, mid, depth - .06f));
+            Hlp.AddStairRail(g, new Vector3(upperX + laneWidth / 2f - .05f, mid, turn), new Vector3(upperX + laneWidth / 2f - .05f, mid, depth - .06f));
 
             var path = new[]
             {
