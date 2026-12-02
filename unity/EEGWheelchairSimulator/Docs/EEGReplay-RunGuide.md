@@ -9,7 +9,13 @@ Windows 배포 폴더의 `시작.cmd`를 실행하면 재생 런처가 열립니
 3. 런처에서 **추론용 Python**에 준비한 `.venv/Scripts/python.exe`를 선택합니다. 모델과 기준값을 설정하고 **모델·파일 점검**으로 확인합니다.
 4. **Unity로 재생**을 누릅니다. 종료하거나 중간에 멈추려면 **재생 중지**를 누릅니다. Unity의 STOP은 시뮬레이션을 정지하며, 송신 로그는 계속 기록될 수 있습니다. 새 재생을 시작할 때 Unity에서 RESET → START를 누릅니다.
 
-기본 모델은 EEGNet, 기준값은 0.90입니다. EEG NPY와 CSV를 비워 두면 포함된 3개 시연 윈도로 좌회전 → 정지 → 우회전을 확인합니다. 다른 모델이나 기준값에서는 출력이 달라집니다. 현재 모델들의 참가자 간 분류 성능에는 개선 과제가 있으며, 이 기본값은 연동 확인용입니다.
+최종 시연 배포본의 `시작.cmd`는 EEG‑TCNet, 기준값 0.89, `eeg_tcnet_best.pt`, `S007R04_eeg.npy` 및 Trial 시간표를 자동으로 선택합니다. 런처를 소스에서 직접 열 때도 `python replay_launcher.py --preset <JSON 파일 경로>`로 이 설정을 불러올 수 있습니다. 프리셋을 지정하지 않고 처음 실행하면 EEGNet과 기준값 0.90을 사용합니다. EEG NPY와 CSV를 비워 두면 포함된 3개 연동 확인용 윈도를 재생합니다.
+
+## 층 이동
+
+B1에서 시작합니다. 우상단 층 버튼 또는 `PgUp` / `PgDn`으로 층을 선택할 수 있습니다. 층 바로가기를 사용하면 휠체어가 정지합니다. 이동한 층에서 EEG 회전을 재개하려면 Unity에서 **START**를 누릅니다.
+
+승강기를 이용할 때는 **CONTROL**에서 Keyboard를 선택합니다. **START**를 누른 뒤 객실까지 운전하고 층 버튼을 누릅니다. 도착하면 문 쪽을 바라본 상태에서 **START**와 `W`로 하차할 수 있습니다. 이후 **CONTROL**에서 Python을 선택하고 **START**를 눌러 EEG 재생으로 돌아갑니다.
 
 ## 기록 선택
 
@@ -40,7 +46,7 @@ Unity CSV는 수신 명령과 실제 적용 명령, sequence, 송신 timestamp, 
 
 배포 폴더 전체를 전달합니다. Unity 실행 파일 옆의 `_Data`, `MonoBleedingEdge`, `UnityPlayer.dll`도 필요합니다. 사용자 환경과 실행 로그는 각 PC에서 생성됩니다. 새 PC에서 실행한 결과는 Python과 Unity 로그를 함께 받아 확인합니다.
 
-현재 Windows 빌드는 B1·1층 장면을 포함합니다. 2·3층 결과를 받으면 프로젝트에서 장면을 연결하고 같은 절차로 다시 빌드합니다. 빌드 진입점은 `EEGWheelchairSimulator.Editor.ConvergenceHallUploadValidation.BuildReplayPlayer`이며 `-replayBuildPath <전체 exe 경로>`를 지정합니다.
+Windows 통합 빌드의 `ConvergenceHallB1Scene`에는 B1부터 3F까지 네 층이 포함됩니다. 빌드 진입점은 `EEGWheelchairSimulator.Editor.ConvergenceHallUploadValidation.BuildReplayPlayer`이며 `-replayBuildPath <전체 exe 경로>`를 지정합니다.
 
 ## 문제 확인
 
