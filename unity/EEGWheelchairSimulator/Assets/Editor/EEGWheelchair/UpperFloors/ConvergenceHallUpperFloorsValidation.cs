@@ -139,11 +139,12 @@ namespace EEGWheelchairSimulator.Editor
                 new[] { new Vector2(2.0f, 27.2f), new Vector2(16.0f, 27.2f) },
                 new[] { new Vector2(2.0f, 17.45f), new Vector2(7.0f, 17.45f) },
                 new[] { new Vector2(7.3f, 36.2f), new Vector2(7.3f, 51.0f) },
-                new[] { new Vector2(7.3f, 50.2f), new Vector2(12.2f, 50.2f) },
+                new[] { new Vector2(7.3f, 50.55f), new Vector2(12.2f, 50.55f) },
                 new[] { new Vector2(7.3f, 50.2f), new Vector2(7.3f, 57.5f) },
                 new[] { new Vector2(-14.5f, 43.5f), new Vector2(0.5f, 43.5f) },
                 new[] { new Vector2(-14.5f, 34.8f), new Vector2(-14.5f, 57.9f) },
                 new[] { new Vector2(-26.5f, 58.1f), new Vector2(-13.0f, 58.1f) },
+                new[] { new Vector2(-13.0f, 58.0f), new Vector2(0.5f, 58.0f) },
                 new[] { new Vector2(0.5f, 56.25f), new Vector2(17.5f, 56.25f) },
             };
             CheckRoutes(f2.transform, routes2, guard, "2F");
