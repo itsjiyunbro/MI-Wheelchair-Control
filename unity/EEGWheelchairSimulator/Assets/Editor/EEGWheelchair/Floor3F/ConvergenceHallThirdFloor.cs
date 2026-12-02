@@ -303,9 +303,6 @@ namespace EEGWheelchairSimulator.Editor
 
             Hlp.AddEscapePlanSign(details, "EscapePlan3F_Corridor", Hlp.At(-2.0f, 57.94f), -90, "3F");
             Hlp.AddEscapePlanSign(details, "EscapePlan3F_WestLift", Hlp.At(2.85f, 59.32f), -90, "3F");
-            var westLiftSign3 = Hlp.Face(details, "WestLiftHallSign3F", Hlp.At(7.98f, 59.36f), -90);
-            Hlp.Box(westLiftSign3, "Backing", new Vector3(0, 1.62f, -.008f), new Vector3(.32f, .22f, .016f), Hlp.navy);
-            Hlp.Label(westLiftSign3, "Text", "Elevator Hall", new Vector3(0, 1.62f, -.020f), new Vector2(.28f, .14f), Color.white, 38);
 
             for (float v = 26f; v <= 50f; v += 3.5f) Hlp.Downlight(details, -15.25f, v, onNavy: true);
             for (float v = 5f; v <= 20f; v += 3.5f) Hlp.Downlight(details, -16.0f, v);

@@ -586,7 +586,7 @@ namespace EEGWheelchairSimulator.Editor
                 var sign = stair.Find(name);
                 if (sign) sign.gameObject.SetActive(false);
             }
-            const float sw = 3.528f, sh = 4.55f, stairDepth = 6.60f;
+            const float sw = 3.528f, sh = 4.46f, stairDepth = 6.60f;
             var originalLintel = stair.Find("Lintel");
             var doorSurroundFinish = white;
             architecture.Find("WestCoreDivider/Wall").GetComponent<Renderer>().sharedMaterial = doorSurroundFinish;
@@ -638,7 +638,7 @@ namespace EEGWheelchairSimulator.Editor
         public static void BuildNorthStairwellShell(Transform details, string floorTag, R r, bool withCeiling = true)
         {
             var g = P.Group(details, "NorthStairwell");
-            const float enclosure = 4.55f;
+            const float enclosure = 4.46f;
             Rect(g, "BackWall", new R(r.u0, r.v0, r.u1, r.v0 + .14f), enclosure / 2, enclosure, white, true);
             Rect(g, "LeftWall", new R(r.u0, r.v0, r.u0 + .14f, r.v1), enclosure / 2, enclosure, white, true);
             Rect(g, "RightWall", new R(r.u1 - .14f, r.v0, r.u1, r.v1), enclosure / 2, enclosure, white, true);
