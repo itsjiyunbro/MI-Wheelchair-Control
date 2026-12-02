@@ -153,11 +153,12 @@ namespace EEGWheelchairSimulator.Editor
                 new[] { new Vector2(2.0f, 27.2f), new Vector2(16.0f, 27.2f) },   // North-South lobby past EastLift & EastStair
                 new[] { new Vector2(2.0f, 17.45f), new Vector2(7.0f, 17.45f) },  // 211 aisle facing 212 & locked RCCollegeEntrance
                 new[] { new Vector2(7.3f, 36.2f), new Vector2(7.3f, 51.0f) },    // Walkable 201 interior container street
-                new[] { new Vector2(7.3f, 50.2f), new Vector2(12.2f, 50.2f) },   // 201 West lounge turn beside 202
+                new[] { new Vector2(7.3f, 50.55f), new Vector2(12.2f, 50.55f) }, // 201 West lounge turn beside 202
                 new[] { new Vector2(7.3f, 50.2f), new Vector2(7.3f, 57.5f) },    // 201 street out toward WestLift
                 new[] { new Vector2(-14.5f, 43.5f), new Vector2(0.5f, 43.5f) },  // 기계실 Courtyard Exit <-> 201 T-junction
                 new[] { new Vector2(-14.5f, 34.8f), new Vector2(-14.5f, 57.9f) },// Mechanical vestibule -> North passage -> West corridor
                 new[] { new Vector2(-26.5f, 58.1f), new Vector2(-13.0f, 58.1f) },// MDF..전기실 / 208..206 West corridor to North passage
+                new[] { new Vector2(-13.0f, 58.0f), new Vector2( 0.5f, 58.0f) },  // Opened WC-W / 203-1 vestibule route
                 new[] { new Vector2(0.5f, 56.25f), new Vector2(17.5f, 56.25f) },  // 201 West -> WestLift/203 <-> 202 exit corridor
             };
             CheckRoutes(f2.transform, routes2, guard, "2F");
@@ -410,6 +411,8 @@ namespace EEGWheelchairSimulator.Editor
                 (f2.transform, new Vector3(0.5f, 49.0f, 1.6f), new Vector3(4.5f, 34.0f, 1.4f), "2F_201Containers.png"),
                 (f2.transform, new Vector3(2.4f, 32.0f, 1.55f), new Vector3(5.5f, 36.0f, 1.35f), "2F_201ScreenWallView.png"),
                 (f2.transform, new Vector3(7.3f, 36.0f, 1.55f), new Vector3(7.3f, 50.0f, 1.35f), "2F_201InteriorStreet.png"),
+                (f2.transform, new Vector3(8.8f, 50.6f, 1.48f), new Vector3(13.5f, 50.9f, 1.25f), "2F_201AlleyLoungeAnd202.png"),
+                (f2.transform, new Vector3(0.5f, 58.0f, 1.55f), new Vector3(-2.5f, 58.0f, 1.35f), "2F_203_1Vestibule.png"),
                 (f2.transform, new Vector3(1.5f, 51.0f, 1.55f), new Vector3(5.8f, 60.0f, 1.45f), "2F_WestLiftAndContainers.png"),
                 (f2.transform, new Vector3(10.5f, 27.5f, 1.6f), new Vector3(10.5f, 19.5f, 1.4f), "2F_NorthLiftAndStair.png"),
                 (f2.transform, new Vector3(0.5f, 58.2f, 1.6f), new Vector3(6.0f, 62.5f, 1.4f), "2F_WestLiftHall.png"),
@@ -425,7 +428,7 @@ namespace EEGWheelchairSimulator.Editor
                 (f3.transform, new Vector3(-8.5f, 56.0f, 1.6f), new Vector3(6.0f, 56.0f, 1.4f), "3F_306To312Corridor.png"),
                 (f3.transform, new Vector3(6.0f, 56.0f, 1.6f), new Vector3(6.0f, 62.5f, 1.4f), "3F_WestLiftAndStair.png"),
                 (f3.transform, new Vector3(-16.0f, 25.0f, 1.6f), new Vector3(-16.0f, 14.0f, 1.4f), "3F_319BrickPortalAndVending.png"),
-                (f3.transform, new Vector3(-14.5f, 26.5f, 1.55f), new Vector3(-11.5f, 21.8f, 1.35f), "3F_VendingFloorCheck.png"),
+                (f3.transform, new Vector3(-15.0f, 26.8f, 1.55f), new Vector3(-10.5f, 21.8f, 1.35f), "3F_VendingFloorCheck.png"),
                 (f3.transform, new Vector3(-13.8f, 55.2f, 1.55f), new Vector3( -8.5f, 51.0f, 1.15f), "3F_OpenStairAndFloorCheck.png"),
                 (f3.transform, new Vector3(  2.0f, 55.8f, 1.55f), new Vector3(-15.5f, 58.2f, 1.35f), "3F_315RecessLabCheck.png"),
                 (f3.transform, new Vector3(  3.5f, 55.5f, 1.55f), new Vector3( 11.5f, 58.5f, 1.35f), "3F_WCWAndWestLiftCheck.png"),

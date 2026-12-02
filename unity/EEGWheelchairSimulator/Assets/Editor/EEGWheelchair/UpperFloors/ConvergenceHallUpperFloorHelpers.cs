@@ -273,14 +273,14 @@ namespace EEGWheelchairSimulator.Editor
         }
 
         public static Transform Room(Transform architecture, Transform roofs, string floorTag, string code, R r, string edge,
-            string korean = "", string english = "", bool glaze = false, bool doubles = false, Material front = null, float doorOffset = 0f, bool clearDoor = false, bool locked = false)
+            string korean = "", string english = "", bool glaze = false, bool doubles = false, Material front = null, float doorOffset = 0f, bool clearDoor = false, bool locked = false, bool frosted = false)
         {
             var room = P.Group(architecture, "Room" + code);
             float u = (r.u0 + r.u1) / 2, v = (r.v0 + r.v1) / 2;
-            Wall(room, "U0", At(r.u0, v), 180, r.v1 - r.v0, floorTag, edge == "u0" ? code : null, korean, english, edge == "u0" && glaze, doorOffset, doubles, edge == "u0" ? front : null, clearDoor, locked);
-            Wall(room, "U1", At(r.u1, v), 0, r.v1 - r.v0, floorTag, edge == "u1" ? code : null, korean, english, edge == "u1" && glaze, doorOffset, doubles, edge == "u1" ? front : null, clearDoor, locked);
-            Wall(room, "V0", At(u, r.v0), -90, r.u1 - r.u0, floorTag, edge == "v0" ? code : null, korean, english, edge == "v0" && glaze, doorOffset, doubles, edge == "v0" ? front : null, clearDoor, locked);
-            Wall(room, "V1", At(u, r.v1), 90, r.u1 - r.u0, floorTag, edge == "v1" ? code : null, korean, english, edge == "v1" && glaze, doorOffset, doubles, edge == "v1" ? front : null, clearDoor, locked);
+            Wall(room, "U0", At(r.u0, v), 180, r.v1 - r.v0, floorTag, edge == "u0" ? code : null, korean, english, edge == "u0" && glaze, doorOffset, doubles, edge == "u0" ? front : null, clearDoor, locked, edge == "u0" && frosted);
+            Wall(room, "U1", At(r.u1, v), 0, r.v1 - r.v0, floorTag, edge == "u1" ? code : null, korean, english, edge == "u1" && glaze, doorOffset, doubles, edge == "u1" ? front : null, clearDoor, locked, edge == "u1" && frosted);
+            Wall(room, "V0", At(u, r.v0), -90, r.u1 - r.u0, floorTag, edge == "v0" ? code : null, korean, english, edge == "v0" && glaze, doorOffset, doubles, edge == "v0" ? front : null, clearDoor, locked, edge == "v0" && frosted);
+            Wall(room, "V1", At(u, r.v1), 90, r.u1 - r.u0, floorTag, edge == "v1" ? code : null, korean, english, edge == "v1" && glaze, doorOffset, doubles, edge == "v1" ? front : null, clearDoor, locked, edge == "v1" && frosted);
             Rect(roofs, "Room" + code + "Ceiling", r, H + .05f, .10f, white);
             return room;
         }
@@ -354,9 +354,9 @@ namespace EEGWheelchairSimulator.Editor
         }
 
         public static Transform ProjectOrOfficeRoom(Transform architecture, Transform roofs, string floorTag, string code, R bounds,
-            string entrance, string korean, string english, bool glaze = false, bool doubleDoor = false, int tableCount = 1, float doorOffset = 0f, bool locked = false)
+            string entrance, string korean, string english, bool glaze = false, bool doubleDoor = false, int tableCount = 1, float doorOffset = 0f, bool locked = false, bool frosted = false)
         {
-            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, glaze, doubleDoor, doorOffset: doorOffset, locked: locked);
+            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, glaze, doubleDoor, doorOffset: doorOffset, locked: locked, frosted: frosted);
             float cu = (bounds.u0 + bounds.u1) / 2f, cv = (bounds.v0 + bounds.v1) / 2f;
             float uSize = bounds.u1 - bounds.u0, vSize = bounds.v1 - bounds.v0;
             bool longAlongV = vSize >= uSize;
@@ -488,9 +488,10 @@ namespace EEGWheelchairSimulator.Editor
                 replacement.localRotation = Quaternion.identity;
                 replacement.localScale = Vector3.one;
                 UnityEngine.Object.DestroyImmediate(old.gameObject);
+                float dx = replacement.localPosition.x;
                 foreach (int sign in new[] { -1, 1 })
-                    Box(front, "RestroomReveal" + sign, new Vector3(sign * .5125f, H / 2, .065f), new Vector3(.075f, H, .13f), finish, true);
-                Box(front, "RestroomTransom", new Vector3(0, (2.25f + H) / 2, .065f), new Vector3(1.1f, H - 2.25f, .13f), finish, true);
+                    Box(front, "RestroomReveal" + sign, new Vector3(dx + sign * .5125f, H / 2, .065f), new Vector3(.075f, H, .13f), finish, true);
+                Box(front, "RestroomTransom", new Vector3(dx, (2.25f + H) / 2, .065f), new Vector3(1.1f, H - 2.25f, .13f), finish, true);
                 var label = replacement.Find("RoomLabel").GetComponent<Text>();
                 label.font = font;
                 label.text = codes[i].EndsWith("-W") ? "여자 화장실" : "남자 화장실";
@@ -659,6 +660,17 @@ namespace EEGWheelchairSimulator.Editor
                 var foot = Vector3.Lerp(start, end, i / (float)posts);
                 P.Tube(parent, "RailPost", foot, foot + height, .029f, black);
             }
+        }
+
+        public static void AddEscapePlanSign(Transform parent, string name, Vector3 pos, float yaw, string floorTitle)
+        {
+            var g = Face(parent, name, pos, yaw);
+            Box(g, "MountBacking", new Vector3(0, 1.48f, -.010f), new Vector3(1.06f, .70f, .020f), black);
+            Box(g, "HeaderBand", new Vector3(0, 1.76f, -.022f), new Vector3(1.02f, .11f, .006f), navy);
+            Label(g, "HeaderText", "피난안내도  ESCAPE PLAN  컨버전스홀 " + floorTitle, new Vector3(0, 1.76f, -.028f), new Vector2(.96f, .09f), Color.white, 40, TextAnchor.MiddleLeft);
+            Box(g, "Sheet", new Vector3(0, 1.42f, -.021f), new Vector3(1.00f, .54f, .004f), white);
+            Box(g, "RouteHint", new Vector3(.18f, 1.44f, -.025f), new Vector3(.42f, .32f, .004f), green);
+            Box(g, "PlanLegend", new Vector3(-.26f, 1.44f, -.025f), new Vector3(.34f, .36f, .004f), stone);
         }
 
         public static void AddVendingAndRecycling(GameObject basement, Transform details, Vector3 pos, float yaw, bool includeVending = true)
