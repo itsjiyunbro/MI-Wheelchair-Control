@@ -528,9 +528,6 @@ namespace EEGWheelchairSimulator.Editor
 
             Hlp.AddVendingAndRecycling(basement, details, Hlp.At(9.8f, 54.05f), 90, includeVending: false);
 
-            var westLiftSign = Hlp.Face(details, "WestLiftHallSign2F", Hlp.At(7.98f, 59.36f), -90);
-            Hlp.Box(westLiftSign, "Backing", new Vector3(0, 1.62f, -.008f), new Vector3(.32f, .22f, .016f), Hlp.navy);
-            Hlp.Label(westLiftSign, "Text", "Elevator Hall", new Vector3(0, 1.62f, -.020f), new Vector2(.28f, .14f), Color.white, 38);
             Hlp.AddEscapePlanSign(details, "EscapePlan2F_WestLift", Hlp.At(2.85f, 59.32f), -90, "2F");
 
             for (float v = 15.5f; v <= 57.5f; v += 3.5f) Hlp.Downlight(details, 0.9f, v);

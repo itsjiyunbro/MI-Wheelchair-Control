@@ -110,6 +110,25 @@ namespace EEGWheelchairSimulator.Editor
                     PrefabUtility.RecordPrefabInstancePropertyModifications(obj.gameObject);
                 }
             }
+            // Clamp 1F stairwell perimeter walls cleanly below 2F floor elevation (y=4.50m) to eliminate floor corner protrusions
+            foreach (string wallPath in new[]
+            {
+                "Details/NorthStairwell/BackWall",
+                "Details/NorthStairwell/LeftWall",
+                "Details/NorthStairwell/RightWall",
+                "Details/SouthStairwell/LeftWall",
+                "Details/SouthStairwell/RightWall",
+                "Details/SouthStairwell/BackWall",
+            })
+            {
+                var wall = first.transform.Find(wallPath);
+                if (wall && wall.localScale.y > 4.46f)
+                {
+                    wall.localScale = new Vector3(wall.localScale.x, 4.46f, wall.localScale.z);
+                    wall.localPosition = new Vector3(wall.localPosition.x, 2.23f, wall.localPosition.z);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(wall);
+                }
+            }
         }
 
         static void BuildSiteAndFirstFloorRoofCaps(Transform first)
