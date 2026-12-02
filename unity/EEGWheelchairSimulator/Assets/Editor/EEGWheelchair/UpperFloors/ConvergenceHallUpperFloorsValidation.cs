@@ -152,26 +152,25 @@ namespace EEGWheelchairSimulator.Editor
                 new[] { new Vector2(0.5f, 15.0f), new Vector2(0.5f, 58.2f) },    // 210..209..201..West corridor
                 new[] { new Vector2(2.0f, 27.2f), new Vector2(16.0f, 27.2f) },   // North-South lobby past EastLift & EastStair
                 new[] { new Vector2(2.0f, 17.45f), new Vector2(7.0f, 17.45f) },  // 211 aisle facing 212 & locked RCCollegeEntrance
-                new[] { new Vector2(7.3f, 36.2f), new Vector2(7.3f, 51.0f) },    // Walkable 201 interior container street
-                new[] { new Vector2(7.3f, 50.55f), new Vector2(12.2f, 50.55f) }, // 201 West lounge turn beside 202
-                new[] { new Vector2(7.3f, 50.2f), new Vector2(7.3f, 57.5f) },    // 201 street out toward WestLift
+                new[] { new Vector2(6.95f, 36.2f), new Vector2(6.95f, 50.8f) },  // Walkable enclosed 201 interior container street
+                new[] { new Vector2(6.95f, 50.6f), new Vector2(12.2f, 50.6f) },  // 201 West lounge turn beside 202
                 new[] { new Vector2(-14.5f, 43.5f), new Vector2(0.5f, 43.5f) },  // 기계실 Courtyard Exit <-> 201 T-junction
                 new[] { new Vector2(-14.5f, 34.8f), new Vector2(-14.5f, 57.9f) },// Mechanical vestibule -> North passage -> West corridor
                 new[] { new Vector2(-26.5f, 58.1f), new Vector2(-13.0f, 58.1f) },// MDF..전기실 / 208..206 West corridor to North passage
-                new[] { new Vector2(-13.0f, 58.0f), new Vector2( 0.5f, 58.0f) },  // Opened WC-W / 203-1 vestibule route
+                new[] { new Vector2(-13.0f, 58.2f), new Vector2( -7.8f, 58.2f) },// 205 alcove up to inline 203-1 U0 wall
                 new[] { new Vector2(0.5f, 56.25f), new Vector2(17.5f, 56.25f) },  // 201 West -> WestLift/203 <-> 202 exit corridor
             };
             CheckRoutes(f2.transform, routes2, guard, "2F");
 
             var routes3 = new[]
             {
-                new[] { new Vector2(-15.25f, 22.0f), new Vector2(-15.25f, 55.5f) }, // Main 318/301-305 corridor
-                new[] { new Vector2(-15.25f, 23.0f), new Vector2(-23.5f, 23.0f) },  // North-East terrace pocket beside 318
+                new[] { new Vector2(-14.0f, 22.0f), new Vector2(-14.0f, 55.5f) }, // Widened main 318/301-305 corridor (-17..-11)
+                new[] { new Vector2(-14.0f, 23.0f), new Vector2(-23.5f, 23.0f) },  // North-East terrace pocket beside 318
                 new[] { new Vector2(-16.0f, 4.5f), new Vector2(-16.0f, 21.5f) },    // 319-322 East corridor
-                new[] { new Vector2(-15.25f, 25.7f), new Vector2(2.0f, 25.7f) },    // East Lobby approach
-                new[] { new Vector2(2.0f, 25.7f), new Vector2(16.5f, 26.2f) },      // East Lobby past EastLift & EastStair
+                new[] { new Vector2(-14.0f, 27.22f), new Vector2(2.0f, 27.22f) },   // East Lobby approach clear north of EastServiceStair
+                new[] { new Vector2(2.0f, 27.22f), new Vector2(16.5f, 27.22f) },   // East Lobby past EastLift & EastStair
                 new[] { new Vector2(5.75f, 19.5f), new Vector2(5.75f, 25.5f) },     // 323 doorway approach north of EastLift
-                new[] { new Vector2(-18.5f, 55.5f), new Vector2(13.0f, 55.5f) },    // West corridor 316..WC-W-W & 306..312
+                new[] { new Vector2(-17.5f, 55.5f), new Vector2(13.0f, 55.5f) },    // West corridor NWExit..WC-W-W & 306..312
             };
             CheckRoutes(f3.transform, routes3, guard, "3F");
 
@@ -251,10 +250,11 @@ namespace EEGWheelchairSimulator.Editor
                 new Vector2(  3.6f, 31.8f), // UpperBluebell stair mouth guard
                 new Vector2( 15.0f, 34.8f), // Void2F V0 frosted wall
                 new Vector2(  8.5f, 41.0f), // Void2F U0 frosted wall
-                new Vector2( -8.5f, 52.92f),// Open2F3FStair 2F lower mouth guard
-                new Vector2(  4.5f, 16.5f), // 212 solid wall
-                new Vector2(  8.0f, 17.45f),// RCCollegeEntrance locked frosted double glass door
-                new Vector2( 19.25f, 25.5f),// 216 locked server room door
+                new Vector2( -7.75f, 49.08f),// Open2F3FStair 2F lower mouth guard
+                new Vector2(  7.50f, 53.00f),// 201_NavyW sealed West booth end (no walkthrough to WestLift)
+                new Vector2(  4.5f, 16.5f),  // 212 solid wall
+                new Vector2(  8.0f, 17.45f), // RCCollegeEntrance locked frosted double glass door
+                new Vector2( 19.25f, 25.5f), // 216 locked server room door
             };
             foreach (var p in blockers2F)
                 Require(!guard.CanOccupy(Hlp.World(f2.transform, p.x, p.y, .5f), Quaternion.identity),
@@ -262,16 +262,18 @@ namespace EEGWheelchairSimulator.Editor
 
             var blockers3F = new[]
             {
-                new Vector2(-20.0f, 56.25f),// NorthWestTerraceExit
-                new Vector2(-17.0f, 47.5f), // VoidTerraceGlazing
+                new Vector2(-18.5f, 55.00f),// NorthWestTerraceExit inline wall/door
+                new Vector2(-17.0f, 46.75f),// VoidTerraceGlazing 4-bay frosted glass wall
                 new Vector2(-24.5f, 23.0f), // EastMainCorridorExit
                 new Vector2(-16.0f,  3.5f), // EastWingEndExit
                 new Vector2(  5.5f, 28.0f), // EastTerraceCourtyardWall
                 new Vector2( 19.0f, 23.75f),// EastLiftSouthExit
                 new Vector2( 14.0f, 56.25f),// SouthWestCorridorExit
-                new Vector2( -8.5f, 52.92f),// Open2F3FStair 3F upper mouth guard
-                new Vector2( -9.5f, 53.0f), // OpenStairRailV1_Drop railing
-                new Vector2( -8.5f, 49.0f), // Open2F3FStair V0 rail
+                new Vector2( -9.92f, 49.08f),// Open2F3FStair 3F upper mouth guard
+                new Vector2(-11.0f, 51.5f), // OpenStairRailU0
+                new Vector2( -8.75f, 54.0f),// OpenStairRailV1
+                new Vector2( -7.625f, 49.0f),// OpenStairRailV0_Drop railing
+                new Vector2( -3.5f, 24.5f), // EastServiceRailV0 on 3F
             };
             foreach (var p in blockers3F)
                 Require(!guard.CanOccupy(Hlp.World(f3.transform, p.x, p.y, .5f), Quaternion.identity),
@@ -408,32 +410,24 @@ namespace EEGWheelchairSimulator.Editor
 
             var shots = new (Transform floor, Vector3 eye, Vector3 look, string file)[]
             {
-                (f2.transform, new Vector3(0.5f, 49.0f, 1.6f), new Vector3(4.5f, 34.0f, 1.4f), "2F_201Containers.png"),
-                (f2.transform, new Vector3(2.4f, 32.0f, 1.55f), new Vector3(5.5f, 36.0f, 1.35f), "2F_201ScreenWallView.png"),
-                (f2.transform, new Vector3(7.3f, 36.0f, 1.55f), new Vector3(7.3f, 50.0f, 1.35f), "2F_201InteriorStreet.png"),
-                (f2.transform, new Vector3(8.8f, 50.6f, 1.48f), new Vector3(13.5f, 50.9f, 1.25f), "2F_201AlleyLoungeAnd202.png"),
-                (f2.transform, new Vector3(0.5f, 58.0f, 1.55f), new Vector3(-2.5f, 58.0f, 1.35f), "2F_203_1Vestibule.png"),
-                (f2.transform, new Vector3(1.5f, 51.0f, 1.55f), new Vector3(5.8f, 60.0f, 1.45f), "2F_WestLiftAndContainers.png"),
-                (f2.transform, new Vector3(10.5f, 27.5f, 1.6f), new Vector3(10.5f, 19.5f, 1.4f), "2F_NorthLiftAndStair.png"),
-                (f2.transform, new Vector3(0.5f, 58.2f, 1.6f), new Vector3(6.0f, 62.5f, 1.4f), "2F_WestLiftHall.png"),
-                (f2.transform, new Vector3(5.2f, 26.8f, 1.6f), new Vector3(7.5f, 17.4f, 1.5f), "2F_211LoungeAnd212Locked.png"),
-                (f2.transform, new Vector3(4.0f, 26.0f, 1.55f), new Vector3(7.2f, 17.5f, 1.45f), "2F_211LobbyPhotoView.png"),
-                (f2.transform, new Vector3(16.0f, 28.2f, 1.55f), new Vector3(19.6f, 25.5f, 1.35f), "2F_216ServerAndExit.png"),
-                (f2.transform, new Vector3(4.5f, 20.5f, 1.55f), new Vector3(8.0f, 17.45f, 1.55f), "2F_215RCCollegeDoor.png"),
+                (f2.transform, new Vector3(1.5f, 45.0f, 1.55f), new Vector3(5.0f, 35.0f, 1.35f), "2F_201Containers.png"),
+                (f2.transform, new Vector3(1.8f, 32.0f, 1.55f), new Vector3(4.8f, 34.7f, 1.25f), "2F_201ScreenWallView.png"),
+                (f2.transform, new Vector3(7.0f, 36.2f, 1.55f), new Vector3(7.4f, 51.0f, 1.25f), "2F_201InteriorStreet.png"),
+                (f2.transform, new Vector3(8.8f, 50.6f, 1.48f), new Vector3(13.5f, 50.8f, 1.25f), "2F_201AlleyLoungeAnd202.png"),
+                (f2.transform, new Vector3(3.2f, 54.0f, 1.55f), new Vector3(0.0f, 56.8f, 1.35f), "2F_203_1InlineWithWC.png"),
+                (f2.transform, new Vector3(2.5f, 57.0f, 1.55f), new Vector3(10.0f, 54.5f, 1.35f), "2F_WestLiftAndContainers.png"),
+                (f2.transform, new Vector3(11.0f, 56.5f, 1.55f), new Vector3(8.2f, 59.5f, 1.35f), "2F_203FlushWestLiftCheck.png"),
                 (f2.transform, new Vector3(3.0f, 25.5f, 1.55f), new Vector3(-3.5f, 25.5f, 1.25f), "2F_EastServiceStair.png"),
-                (f2.transform, new Vector3(-10.5f, 45.8f, 1.55f), new Vector3(-9.0f, 51.0f, 1.35f), "2F_Lounge204AndOpenStair.png"),
-                (f2.transform, new Vector3(2.0f, 31.8f, 1.5f), new Vector3(13.0f, 41.0f, .8f), "2F_BluebellTopToVoid.png"),
-                (f3.transform, new Vector3(5.75f, 24.5f, 1.55f), new Vector3(5.75f, 18.4f, 1.45f), "3F_323DoorAndEastLift.png"),
-                (f3.transform, new Vector3(-15.25f, 25.0f, 1.6f), new Vector3(-15.25f, 46.0f, 1.4f), "3F_MainLobbyAnd318.png"),
-                (f3.transform, new Vector3(-8.5f, 56.0f, 1.6f), new Vector3(6.0f, 56.0f, 1.4f), "3F_306To312Corridor.png"),
-                (f3.transform, new Vector3(6.0f, 56.0f, 1.6f), new Vector3(6.0f, 62.5f, 1.4f), "3F_WestLiftAndStair.png"),
-                (f3.transform, new Vector3(-16.0f, 25.0f, 1.6f), new Vector3(-16.0f, 14.0f, 1.4f), "3F_319BrickPortalAndVending.png"),
-                (f3.transform, new Vector3(-15.0f, 26.8f, 1.55f), new Vector3(-10.5f, 21.8f, 1.35f), "3F_VendingFloorCheck.png"),
-                (f3.transform, new Vector3(-13.8f, 55.2f, 1.55f), new Vector3( -8.5f, 51.0f, 1.15f), "3F_OpenStairAndFloorCheck.png"),
-                (f3.transform, new Vector3(  2.0f, 55.8f, 1.55f), new Vector3(-15.5f, 58.2f, 1.35f), "3F_315RecessLabCheck.png"),
-                (f3.transform, new Vector3(  3.5f, 55.5f, 1.55f), new Vector3( 11.5f, 58.5f, 1.35f), "3F_WCWAndWestLiftCheck.png"),
-                (f3.transform, new Vector3(2.0f, 26.2f, 1.6f), new Vector3(13.0f, 22.0f, 1.4f), "3F_EastLiftLobby.png"),
-                (f3.transform, new Vector3(-8.5f, 56.0f, 1.6f), new Vector3(-8.5f, 51.0f, 2.2f), "3F_OpenStairCeiling.png"),
+                (f2.transform, new Vector3(-11.5f, 45.2f, 1.55f), new Vector3(-8.5f, 51.2f, 1.35f), "2F_Lounge204AndOpenStair.png"),
+                (f2.transform, new Vector3(2.0f, 31.8f, 1.5f), new Vector3(10.0f, 36.0f, .8f), "2F_BluebellTopToVoid.png"),
+                (f3.transform, new Vector3(-14.0f, 25.0f, 1.6f), new Vector3(-14.0f, 46.0f, 1.4f), "3F_MainLobbyAnd318.png"),
+                (f3.transform, new Vector3(-14.5f, 54.0f, 1.55f), new Vector3(-17.0f, 47.0f, 1.35f), "3F_VoidTerraceFrostedCheck.png"),
+                (f3.transform, new Vector3(-12.5f, 55.5f, 1.55f), new Vector3(-18.5f, 56.5f, 1.35f), "3F_NWExitAnd315Programming.png"),
+                (f3.transform, new Vector3(-6.5f, 55.8f, 1.55f), new Vector3(-6.5f, 60.0f, 1.35f), "3F_314HalfWallCheck.png"),
+                (f3.transform, new Vector3(4.5f, 55.5f, 1.55f), new Vector3(1.0f, 59.4f, 1.35f), "3F_WestLiftAnd313Flush.png"),
+                (f3.transform, new Vector3(6.2f, 58.2f, 1.55f), new Vector3(4.3f, 62.3f, 1.40f), "3F_WestCoreStairFacingLift.png"),
+                (f3.transform, new Vector3(-14.2f, 55.0f, 1.65f), new Vector3(-8.75f, 51.2f, 1.15f), "3F_OpenStairAndFloorCheck.png"),
+                (f3.transform, new Vector3(-9.0f, 25.5f, 1.55f), new Vector3(-3.5f, 25.5f, 1.15f), "3F_EastServiceStairHole.png"),
                 (f2.transform, new Vector3(-42.0f, 92.0f, 25.0f), new Vector3(8.0f, 33.0f, -2.0f), "Ext_Iso_NW.png"),
                 (f2.transform, new Vector3(58.0f, -26.0f, 25.0f), new Vector3(8.0f, 33.0f, -2.0f), "Ext_Iso_SE.png"),
             };

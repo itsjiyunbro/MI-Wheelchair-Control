@@ -286,13 +286,13 @@ namespace EEGWheelchairSimulator.Editor
 
         static void BuildOpenSwitchback2F3F(GameObject second, GameObject third)
         {
-            // Open Switchback 2F <-> 3F in shaft u=-10.5..-6.5, v=49.0..53.0, opening West (v=53.0) on BOTH floors!
+            // Open Switchback 2F <-> 3F in shaft u=-11.0..-6.5 (width 4.5m), v=49.0..54.0 (depth 5.0m), opening East (v=49.0) into 2F Lounge204 & 3F corridor landing!
             var g = P.Group(third.transform.Find("Details"), "Open2F3FStair");
-            g.position = second.transform.TransformPoint(Hlp.At(-8.5f, 53.0f));
-            g.rotation = second.transform.rotation * Quaternion.Euler(0, 90f, 0);
+            g.position = second.transform.TransformPoint(Hlp.At(-8.83f, 49.0f));
+            g.rotation = second.transform.rotation * Quaternion.Euler(0, -90f, 0);
 
-            const float width = 4.00f, depth = 4.00f, start = .50f, landingDepth = .90f, mid = Hlp.StoreyRise / 2f;
-            const int count = 11;
+            const float width = 4.34f, depth = 5.00f, start = .50f, landingDepth = 1.00f, mid = Hlp.StoreyRise / 2f;
+            const int count = 12;
             float turn = depth - landingDepth;
             float tread = (turn - start) / count;
             float rise = mid / count;
@@ -310,12 +310,16 @@ namespace EEGWheelchairSimulator.Editor
             {
                 float lh = (i + 1) * rise;
                 float lz = start + (i + .5f) * tread;
-                Surface("LowerTread" + i, new Vector3(lowerX, lh / 2f, lz), new Vector3(laneWidth, lh, tread));
+                Surface("LowerTread" + i, new Vector3(lowerX, lh - rise / 2f, lz), new Vector3(laneWidth, rise, tread));
                 float uh = mid + (i + 1) * rise;
                 float uhEff = (i == count - 1) ? uh - .007f : uh;
                 float uz = turn - (i + .5f) * tread;
                 Surface("ReturnTread" + i, new Vector3(upperX, uhEff - rise / 2f, uz), new Vector3(laneWidth, rise, tread));
             }
+            var lb = new Vector3(lowerX, -.06f, start);
+            var lt = new Vector3(lowerX, mid - .15f, turn);
+            var lSlab = Hlp.Box(g, "LowerSupport", (lb + lt) / 2f, new Vector3(laneWidth, .14f, Vector3.Distance(lb, lt)), Hlp.stone);
+            lSlab.localRotation = Quaternion.LookRotation(lt - lb);
             Surface("MidLanding", new Vector3(0, mid - .075f, turn + landingDepth / 2f), new Vector3(width, .15f, landingDepth));
             var sb = new Vector3(upperX, mid - .15f, turn);
             var st = new Vector3(upperX, Hlp.StoreyRise - .15f, start);
@@ -326,16 +330,14 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.Box(g, "TopTactilePad", new Vector3(upperX, Hlp.StoreyRise + .004f, -.25f), new Vector3(laneWidth, .008f, .34f), Hlp.yellow);
             Hlp.Box(g, "BottomTactilePad", new Vector3(lowerX, .004f, -.25f), new Vector3(laneWidth, .008f, .34f), Hlp.yellow);
 
-            // Open stair beneath 3F (no opaque boxing walls around Lounge204 per real 2F photo; keep clean ceiling-level shaft apron + invisible obstacle colliders)
+            // Clean ceiling-level shaft aprons & stair-mouth wheelchair guards only (NO invisible blocker walls in Lounge204!)
             float shaftH = Hlp.StoreyRise - .08f;
-            Hlp.Box(g, "CeilingApronNorth", new Vector3(-width / 2f - .06f, (Hlp.H + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - Hlp.H, depth), Hlp.white);
-            Hlp.Box(g, "CeilingApronEast",  new Vector3(0, (Hlp.H + shaftH) / 2f, depth + .06f), new Vector3(width + .24f, shaftH - Hlp.H, .12f), Hlp.white);
+            Hlp.Box(g, "CeilingApronSouth", new Vector3(-width / 2f - .06f, (Hlp.H + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - Hlp.H, depth), Hlp.white);
+            Hlp.Box(g, "CeilingApronWest",  new Vector3(0, (Hlp.H + shaftH) / 2f, depth + .06f), new Vector3(width + .24f, shaftH - Hlp.H, .12f), Hlp.white);
             foreach (var (bn, bPos, bSz) in new[]
             {
-                ("StairBlockerNorth", new Vector3(-width / 2f - .06f, 1.1f, depth / 2f), new Vector3(.12f, 2.2f, depth)),
-                ("StairBlockerEast",  new Vector3(0, 1.1f, depth + .06f), new Vector3(width + .24f, 2.2f, .12f)),
-                ("WheelchairGuard2F", new Vector3(0, .55f, .08f), new Vector3(width + .2f, 1.10f, .12f)),
-                ("WheelchairGuard3F", new Vector3(0, Hlp.StoreyRise + .55f, .08f), new Vector3(width + .2f, 1.10f, .12f)),
+                ("WheelchairGuard2F", new Vector3(lowerX, .55f, .08f), new Vector3(laneWidth + .1f, 1.10f, .12f)),
+                ("WheelchairGuard3F", new Vector3(upperX, Hlp.StoreyRise + .55f, .08f), new Vector3(laneWidth + .1f, 1.10f, .12f)),
             })
             {
                 var blk = Hlp.Box(g, bn, bPos, bSz, Hlp.white, true);
