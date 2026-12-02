@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.IO;
 using UnityEngine;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
@@ -16,6 +17,7 @@ namespace EEGWheelchairSimulator
         [SerializeField, Min(0.1f), Tooltip("Stop Python movement after this many real-time seconds without a valid command.")]
         private float commandTimeoutSeconds = 2f;
         [SerializeField] private bool logReceivedMessages = true;
+        [SerializeField] private bool recordReplayTelemetry = true;
 
         [Serializable]
         private sealed class Packet
@@ -33,6 +35,8 @@ namespace EEGWheelchairSimulator
         private int observedConnection;
         private bool observedConnected, observedListening;
         private string observedWarning;
+        private StreamWriter telemetry;
+        private double nextTelemetryAt;
 
         // Main-thread snapshot only: HUD never reads the worker's state directly.
         public bool IsListening { get; private set; }
@@ -44,6 +48,8 @@ namespace EEGWheelchairSimulator
         public double LastTimestamp { get; private set; }
         public long? LastSequence { get; private set; }
         public int ReceivedCount { get; private set; }
+        public bool CommandTimedOut { get; private set; }
+        public string TelemetryPath { get; private set; }
 
         private void OnEnable()
         {
@@ -75,6 +81,8 @@ namespace EEGWheelchairSimulator
         private void OnInputStateCleared()
         {
             ClearCommand();
+            CommandTimedOut = false;
+            RecordTelemetry("input_cleared");
             if (!isActiveAndEnabled || simulation.ControlSource != WheelchairControlSource.Python)
             {
                 CloseListener();
@@ -96,6 +104,9 @@ namespace EEGWheelchairSimulator
             transport = null;
             IsListening = IsConnected = false;
             ClearPrediction();
+            CommandTimedOut = false;
+            RecordTelemetry("listener_closed");
+            CloseTelemetry();
         }
 
         private void ClearPrediction()
@@ -107,13 +118,21 @@ namespace EEGWheelchairSimulator
 
         private void ObserveState(TcpNdjsonListener.State state)
         {
+            bool connectionChanged = state.Connection != observedConnection || state.Connected != observedConnected;
             if (state.Connection != observedConnection || !state.Connected)
             {
                 ClearCommand();
                 ClearPrediction();
+                CommandTimedOut = false;
             }
             IsListening = state.Listening;
             IsConnected = state.Connected;
+            if (connectionChanged)
+            {
+                if (state.Connected) OpenTelemetry();
+                RecordTelemetry(state.Connected ? "connected" : "disconnected");
+                if (!state.Connected) CloseTelemetry();
+            }
             if (state.Listening && !observedListening)
                 Debug.Log($"[TCP v0.2 temporary] WAITING at 127.0.0.1:{port}", this);
             if (state.Connected != observedConnected || state.Connection != observedConnection)
@@ -144,6 +163,7 @@ namespace EEGWheelchairSimulator
                 LastTimestamp = packet.timestamp;
                 LastSequence = double.IsNaN(packet.sequence) ? (long?)null : (long)packet.sequence;
                 ReceivedCount++;
+                CommandTimedOut = false;
                 if (logReceivedMessages)
                     Debug.Log(string.Format(CultureInfo.InvariantCulture,
                         "[TCP v0.2 temporary] command={0}, confidence={1}, timestamp={2:F3}, sequence={3}; simulation={4}",
@@ -154,6 +174,7 @@ namespace EEGWheelchairSimulator
                     activeCommand = packet.command;
                     activeCommandReceivedAtTicks = message.ReceivedAtTicks;
                 }
+                RecordTelemetry("received");
             }
             ObserveState(transport.Snapshot);
             if (!simulation.IsRunning || !IsConnected) ClearCommand();
@@ -165,11 +186,66 @@ namespace EEGWheelchairSimulator
                 if (age >= timeout)
                 {
                     ClearCommand();
+                    CommandTimedOut = true;
+                    RecordTelemetry("timeout");
                     Debug.LogWarning($"[TCP v0.2 temporary] No valid Python command for {timeout:0.##} s. Movement stopped.", this);
                 }
             }
             float turn = activeCommand == "LEFT" ? -1f : activeCommand == "RIGHT" ? 1f : 0f;
             movement.ApplyInput(activeCommand == "FORWARD", turn, Time.deltaTime, WheelchairControlSource.Python);
+            if (Time.realtimeSinceStartupAsDouble >= nextTelemetryAt)
+            {
+                RecordTelemetry("motion");
+                nextTelemetryAt = Time.realtimeSinceStartupAsDouble + 0.1;
+            }
+        }
+
+        private void OpenTelemetry()
+        {
+            CloseTelemetry();
+            if (!recordReplayTelemetry) return;
+            try
+            {
+                string directory = Path.Combine(Application.persistentDataPath, "EEGReplayLogs");
+                Directory.CreateDirectory(directory);
+                TelemetryPath = Path.Combine(directory, "unity-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fffffff", CultureInfo.InvariantCulture) + ".csv");
+                telemetry = new StreamWriter(new FileStream(TelemetryPath, FileMode.CreateNew, FileAccess.Write, FileShare.Read));
+                telemetry.AutoFlush = true;
+                telemetry.WriteLine("event,utc,receiver_seconds,sequence,prediction,confidence,sender_timestamp,applied_command,running,timed_out,x,y,z,yaw");
+                Debug.Log("EEG replay telemetry: " + TelemetryPath, this);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                CloseTelemetry();
+                Debug.LogWarning("Could not open EEG replay telemetry: " + error.Message, this);
+            }
+        }
+
+        private void RecordTelemetry(string reason)
+        {
+            if (telemetry == null) return;
+            try
+            {
+                Vector3 position = transform.position;
+                telemetry.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                    "{0},{1:O},{2:F6},{3},{4},{5:R},{6:R},{7},{8},{9},{10:R},{11:R},{12:R},{13:R}",
+                    reason, DateTime.UtcNow, Time.realtimeSinceStartupAsDouble, LastSequence?.ToString(CultureInfo.InvariantCulture) ?? "",
+                    LastReceivedCommand ?? "", LastConfidence, LastTimestamp, activeCommand,
+                    simulation != null && simulation.IsRunning, CommandTimedOut,
+                    position.x, position.y, position.z, transform.eulerAngles.y));
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                CloseTelemetry();
+                Debug.LogWarning("Could not write EEG replay telemetry: " + error.Message, this);
+            }
+        }
+
+        private void CloseTelemetry()
+        {
+            try { telemetry?.Dispose(); }
+            catch (IOException) { }
+            telemetry = null;
         }
 
         private bool TryParse(string line, out Packet packet)

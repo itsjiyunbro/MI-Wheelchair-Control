@@ -555,6 +555,28 @@ namespace EEGWheelchairSimulator.Editor
             foreach (var item in WaitFor(() => connection.IsCompleted && receiver.IsConnected,
                 "Timeout test client could not connect")) yield return item;
             foreach (var item in CommandTimeoutChecks(simulation, movement, receiver)) yield return item;
+            string telemetryPath = receiver.TelemetryPath;
+            Check(!string.IsNullOrEmpty(telemetryPath) && File.Exists(telemetryPath), "Replay telemetry was not created.");
+            string[] telemetry;
+            using (var stream = new FileStream(telemetryPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            using (var reader = new StreamReader(stream))
+                telemetry = reader.ReadToEnd().Split('\n');
+            Check(telemetry.Any(line => line.StartsWith("timeout,") && line.Split(',')[7] == "STOP"),
+                "Timeout STOP is missing from the telemetry.");
+            Check(telemetry.Any(line => line.StartsWith("motion,")), "Motion samples are missing from telemetry.");
+            var hud = UnityEngine.Object.FindFirstObjectByType<WheelchairStatusUI>();
+            hud.RefreshDisplay();
+            var label = hud.transform.Find("StatusPanel/ConnectionText").GetComponent<Text>();
+            Check(label.text.Contains("TIMEOUT STOP"), "Timeout state is missing from HUD.");
+            var sourceButton = hud.transform.Find("StatusPanel/ControlText").GetComponent<Button>();
+            Check(sourceButton != null, "Built-player control source button is missing.");
+            sourceButton.onClick.Invoke();
+            Check(simulation.ControlSource == WheelchairControlSource.Keyboard && !simulation.IsRunning,
+                "Source switch must stop playback and select Keyboard.");
+            sourceButton.onClick.Invoke();
+            Check(simulation.ControlSource == WheelchairControlSource.Python && !simulation.IsRunning,
+                "Source switch must select Python in the stopped state.");
+            Debug.Log("REPLAY_TELEMETRY_UI_OK: motion log, timeout STOP, HUD and runtime source selection.");
             Check(runtimeError == null, "Unexpected runtime error: " + runtimeError);
         }
 

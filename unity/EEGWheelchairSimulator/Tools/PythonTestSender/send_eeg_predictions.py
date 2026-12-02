@@ -15,15 +15,53 @@ DEFAULT_PREDICT = Path(__file__).resolve().parents[3] / "evaluate" / "predict.py
 COMMANDS = {"Left": "LEFT", "Hold": "STOP", "Right": "RIGHT"}
 
 
-def infer(predict_script, predict_args):
-    result = subprocess.run(
+class ReplayCancelled(Exception):
+    pass
+
+
+class Session:
+    """Append and flush events so interrupted replays retain their history."""
+
+    def __init__(self, directory, configuration):
+        directory.mkdir(parents=True, exist_ok=False)
+        (directory / "configuration.json").write_text(
+            json.dumps(configuration, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        self.events = (directory / "events.jsonl").open("w", encoding="utf-8")
+
+    def emit(self, event, **values):
+        row = {"event": event, "wall_time": time.time(), **values}
+        line = json.dumps(row, ensure_ascii=False, allow_nan=False)
+        self.events.write(line + "\n")
+        self.events.flush()
+        print("REPLAY_EVENT " + line, flush=True)
+
+    def close(self):
+        self.events.close()
+
+
+def infer(predict_script, predict_args, stop_requested=lambda: False):
+    process = subprocess.Popen(
         [sys.executable, str(predict_script), *predict_args],
         stdout=subprocess.PIPE,
         encoding="utf-8",
-        check=True,
     )
+    try:
+        while True:
+            if stop_requested():
+                raise ReplayCancelled()
+            try:
+                output, _ = process.communicate(timeout=0.1)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+        if process.returncode:
+            raise subprocess.CalledProcessError(process.returncode, process.args)
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait()
     predictions = []
-    for number, line in enumerate(result.stdout.splitlines(), 1):
+    for number, line in enumerate(output.splitlines(), 1):
         try:
             prediction = json.loads(line)
             label = prediction["label"]
@@ -79,7 +117,7 @@ def replay_schedule(predictions, windows_csv, interval, trial_gap, trial_onsets_
         try:
             eeg_index = int(row["EEG_Index"])
             trial = int(row["Trial"])
-            end = float(row["End_sec_from_event"])
+            end = float(row.get("End_sec_from_event", row.get("End_sec")))
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"Invalid timing metadata on CSV row {index + 2}.") from error
         if eeg_index != index or trial < 0 or not math.isfinite(end) or end < 0:
@@ -130,24 +168,59 @@ def replay_schedule(predictions, windows_csv, interval, trial_gap, trial_onsets_
     return schedule
 
 
-def send(schedule, port):
+def wait_until(deadline, stop_requested):
+    while True:
+        if stop_requested():
+            raise ReplayCancelled()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return
+        time.sleep(min(0.1, remaining))
+
+
+def send(schedule, port, session=None, stop_requested=None):
     with socket.create_connection(("127.0.0.1", port), timeout=3) as connection:
         start = time.monotonic()
         offset = 0.0
-        for sequence, ((label, command, confidence), duration) in enumerate(schedule, 1):
-            time.sleep(max(0.0, start + offset - time.monotonic()))
-            packet = {
-                "command": command,
-                "confidence": confidence,
-                "timestamp": time.time(),
-                "sequence": sequence,
-            }
-            line = json.dumps(packet, allow_nan=False, separators=(",", ":")) + "\n"
-            connection.sendall(line.encode("utf-8"))
-            print(f"EEG #{sequence} t={offset:.3f}s: {label} -> {command} ({confidence:.6f})", flush=True)
-            # The receiver applies a command until the next packet or disconnect.
-            offset += duration
-        time.sleep(max(0.0, start + offset - time.monotonic()))
+        total = sum(duration for _, duration in schedule)
+        if session:
+            session.emit("connected", total_seconds=total, packets=len(schedule))
+        sequence = 0
+        try:
+            for sequence, ((label, command, confidence), duration) in enumerate(schedule, 1):
+                if stop_requested is None:
+                    time.sleep(max(0.0, start + offset - time.monotonic()))
+                else:
+                    wait_until(start + offset, stop_requested)
+                packet = {
+                    "command": command,
+                    "confidence": confidence,
+                    "timestamp": time.time(),
+                    "sequence": sequence,
+                }
+                line = json.dumps(packet, allow_nan=False, separators=(",", ":")) + "\n"
+                connection.sendall(line.encode("utf-8"))
+                print(f"EEG #{sequence} t={offset:.3f}s: {label} -> {command} ({confidence:.6f})", flush=True)
+                if session:
+                    session.emit("sent", **packet, label=label, scheduled_seconds=offset,
+                                 elapsed_seconds=time.monotonic() - start, total_seconds=total,
+                                 packet_count=len(schedule))
+                offset += duration
+            if stop_requested is None:
+                time.sleep(max(0.0, start + offset - time.monotonic()))
+            else:
+                wait_until(start + offset, stop_requested)
+        except (ReplayCancelled, KeyboardInterrupt):
+            # Best effort STOP before closing this connection. EOF also clears Unity input.
+            try:
+                packet = {"command": "STOP", "confidence": 0.0, "timestamp": time.time(), "sequence": sequence + 1}
+                connection.sendall((json.dumps(packet) + "\n").encode("utf-8"))
+                time.sleep(0.1)
+                if session:
+                    session.emit("cancel_stop", **packet)
+            except OSError:
+                pass
+            raise
 
 
 def main():
@@ -158,6 +231,9 @@ def main():
     parser.add_argument("--windows-csv", type=Path, help="Match inference rows to EEG_Index, Trial and End_sec_from_event for replay")
     parser.add_argument("--trial-onsets-csv", type=Path, help="Replay at recording-relative window end times; requires --windows-csv. --interval caps command duration (default 0.25 s); gaps use STOP.")
     parser.add_argument("--trial-gap", type=float, default=0.25, help="STOP duration between trials with CSV timing (default: 0.25 s)")
+    parser.add_argument("--session-dir", type=Path, help="New directory for configuration, predictions and flushed event logs")
+    parser.add_argument("--stop-file", type=Path, help="Cancel when this file exists, including during inference")
+    parser.add_argument("--check-only", action="store_true", help="Validate model/input/timing without connecting to Unity")
     parser.add_argument("predict_args", nargs=argparse.REMAINDER, help="predict.py arguments after --")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535:
@@ -176,22 +252,43 @@ def main():
     if predict_args and predict_args[0] != "--":
         parser.error("Place predict.py arguments after --.")
 
+    session = None
     try:
-        predictions = infer(predict_script, predict_args[1:])
+        if args.session_dir:
+            configuration = {name: str(value) if isinstance(value, Path) else value for name, value in vars(args).items()}
+            session = Session(args.session_dir, configuration)
+            session.emit("inferring")
+        stop_requested = (lambda: args.stop_file.exists()) if args.stop_file else (lambda: False)
+        predictions = infer(predict_script, predict_args[1:], stop_requested)
         schedule = replay_schedule(predictions, args.windows_csv, interval, args.trial_gap, args.trial_onsets_csv)
+        if stop_requested():
+            raise ReplayCancelled()
+        if session:
+            rows = [{"eeg_index": index, "label": label, "command": command, "confidence": confidence}
+                    for index, (label, command, confidence) in enumerate(predictions)]
+            if args.windows_csv:
+                with args.windows_csv.open(encoding="utf-8-sig", newline="") as stream:
+                    for row, metadata in zip(rows, csv.DictReader(stream), strict=True):
+                        row["window_metadata"] = metadata
+            (args.session_dir / "predictions.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+            session.emit("ready", windows=len(predictions), packets=len(schedule),
+                         total_seconds=sum(duration for _, duration in schedule))
+        if not args.check_only:
+            send(schedule, args.port, session, stop_requested)
+        if session:
+            session.emit("checked" if args.check_only else "completed")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        print(f"EEG inference failed: {error}", file=sys.stderr)
+        if session:
+            session.emit("failed", message=str(error))
+        print(f"EEG replay failed: {error}. Check input files, model environment and Unity Python START/port.", file=sys.stderr)
         return 1
-    except KeyboardInterrupt:
+    except (ReplayCancelled, KeyboardInterrupt):
+        if session:
+            session.emit("cancelled")
         return 130
-
-    try:
-        send(schedule, args.port)
-    except OSError as error:
-        print(f"Unity TCP error: {error}. Check Play mode, Python input and the port.", file=sys.stderr)
-        return 1
-    except KeyboardInterrupt:
-        return 130
+    finally:
+        if session:
+            session.close()
     return 0
 
 

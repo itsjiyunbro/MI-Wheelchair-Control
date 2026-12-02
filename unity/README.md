@@ -58,6 +58,8 @@ git clone --branch unity-eeg-inference-demo --single-branch https://github.com/i
 
 ## 샘플 EEG 추론으로 Unity 조작
 
+파일 선택과 실행·중지 버튼이 있는 데스크톱 런처는 `EEGWheelchairSimulator/Tools/PythonTestSender/replay_launcher.py`입니다. `run_replay.ps1 -PythonExe '<python.exe 경로>'`로도 실행할 수 있습니다. [실행·로그·팀원 전달 안내](EEGWheelchairSimulator/Docs/EEGReplay-RunGuide.md)를 참고하세요.
+
 팀의 `unity/evaluate/predict.py`를 실행해 저장된 EEG 윈도 3개를 학습된 EEGNet으로 분류합니다. 송신기가 모델의 `label`과 `confidence`를 읽고 `Left`는 `LEFT`, `Hold`는 `STOP`, `Right`는 `RIGHT`로 변환해 기존 Unity TCP 수신기(`127.0.0.1:5055`)에 보냅니다. `Hold`는 모델의 기본 confidence 기준 0.90 미만에서 나오며, Unity에서는 회전이 멈추고 시뮬레이션의 RUNNING 상태가 유지됩니다.
 
 저장소 루트에서 다음 순서로 실행하세요.

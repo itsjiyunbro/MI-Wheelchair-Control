@@ -30,10 +30,33 @@ namespace EEGWheelchairSimulator
         private bool lastRunning;
         private string lastConnection, lastPrediction;
         private int lastConfidenceTenths = -1;
+        private Button sourceButton;
 
         private void OnEnable()
         {
             hasDisplayed = false;
+            if (controlText != null)
+            {
+                sourceButton = controlText.GetComponent<Button>();
+                if (sourceButton == null) sourceButton = controlText.gameObject.AddComponent<Button>();
+                sourceButton.targetGraphic = controlText;
+                controlText.raycastTarget = true;
+                sourceButton.onClick.AddListener(SwitchControlSource);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (sourceButton != null) sourceButton.onClick.RemoveListener(SwitchControlSource);
+        }
+
+        private void SwitchControlSource()
+        {
+            if (simulation == null || simulation.MovementLocked) return;
+            simulation.StopSimulation();
+            simulation.SetControlSource(simulation.ControlSource == WheelchairControlSource.Python
+                ? WheelchairControlSource.Keyboard : WheelchairControlSource.Python);
+            RefreshDisplay();
         }
 
         private void LateUpdate()
@@ -75,7 +98,7 @@ namespace EEGWheelchairSimulator
             bool python = simulation != null && simulation.ControlSource == WheelchairControlSource.Python;
             bool connected = python && receiver != null && receiver.IsConnected;
             bool hasPrediction = connected && receiver.HasPrediction;
-            string connection = !python ? "-" : connected ? "CONNECTED" : "WAITING";
+            string connection = !python ? "-" : connected ? (receiver.CommandTimedOut ? "CONNECTED / TIMEOUT STOP" : "CONNECTED") : "WAITING";
             string prediction = hasPrediction ? receiver.LastReceivedCommand : "-";
             int confidenceTenths = hasPrediction ? (int)System.Math.Round(receiver.LastConfidence * 1000) : -1;
             if (connectionText != null && (!hasDisplayed || lastConnection != connection))

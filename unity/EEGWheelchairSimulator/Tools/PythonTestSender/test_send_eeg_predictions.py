@@ -3,11 +3,17 @@
 import csv
 import json
 import tempfile
+import socket
+import subprocess
+import sys
+import threading
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
 from send_eeg_predictions import replay_schedule, send
+from replay_launcher import replay_arguments
 
 
 class ReplayTests(unittest.TestCase):
@@ -117,6 +123,77 @@ class ReplayTests(unittest.TestCase):
         self.assertAlmostEqual(clock[0] - 100, .75)
         self.assertEqual([p["sequence"] for _, p in sent], [1, 2, 3])
         self.assertTrue(all(p["command"] == "RIGHT" and p["confidence"] == .95 for _, p in sent))
+
+
+class SessionTests(unittest.TestCase):
+    def test_stop_file_sends_stop_and_leaves_a_cancelled_journal(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            predictor = folder / "predict.py"
+            predictor.write_text('print(\'{"label":"Right","confidence":0.95}\')', encoding="utf-8")
+            stop_file = folder / "cancel.stop"
+            session = folder / "session"
+            packets = []
+            with socket.socket() as listener:
+                listener.bind(("127.0.0.1", 0))
+                listener.listen()
+                listener.settimeout(10)
+                port = listener.getsockname()[1]
+
+                def receive():
+                    connection, _ = listener.accept()
+                    with connection, connection.makefile("r", encoding="utf-8") as stream:
+                        for line in stream:
+                            packets.append(json.loads(line))
+                            if len(packets) == 1:
+                                stop_file.touch()
+
+                worker = threading.Thread(target=receive, daemon=True)
+                worker.start()
+                result = subprocess.run([sys.executable, str(Path(__file__).with_name("send_eeg_predictions.py")),
+                                         "--predict-script", str(predictor), "--port", str(port),
+                                         "--interval", "8", "--session-dir", str(session), "--stop-file", str(stop_file)],
+                                        capture_output=True, text=True, timeout=15)
+                worker.join(timeout=2)
+            self.assertEqual(result.returncode, 130, result.stderr)
+            self.assertFalse(worker.is_alive())
+            self.assertEqual([packet["command"] for packet in packets], ["RIGHT", "STOP"])
+            events = [json.loads(line) for line in (session / "events.jsonl").read_text().splitlines()]
+            self.assertEqual(events[-1]["event"], "cancelled")
+            self.assertIn("cancel_stop", [event["event"] for event in events])
+            self.assertEqual(json.loads((session / "predictions.json").read_text())[0]["command"], "RIGHT")
+
+    def test_cancel_during_inference_terminates_the_child(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            script = folder / "slow.py"
+            script.write_text("import time\ntime.sleep(30)\n", encoding="utf-8")
+            stop = folder / "stop"
+            timer = threading.Timer(.5, stop.touch)
+            timer.start()
+            started = time.monotonic()
+            try:
+                result = subprocess.run([sys.executable, str(Path(__file__).with_name("send_eeg_predictions.py")),
+                                         "--predict-script", str(script), "--stop-file", str(stop)],
+                                        capture_output=True, timeout=5)
+            finally:
+                timer.cancel()
+            self.assertEqual(result.returncode, 130)
+            self.assertLess(time.monotonic() - started, 4)
+
+    def test_launcher_preserves_paths_and_options_as_individual_arguments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "EEG 데이터.npy"
+            path.touch()
+            values = {"python": sys.executable, "model": "eegnet", "threshold": ".90", "interval": ".25",
+                      "port": "5055", "input": str(path), "standardized": True}
+            args = replay_arguments(values, Path(directory) / "session", Path(directory) / "stop", True)
+            self.assertEqual(args[args.index("--input") + 1], str(path))
+            self.assertIn("--standardized", args)
+            self.assertIn("--check-only", args)
+            values["onsets"] = str(path)
+            with self.assertRaises(ValueError):
+                replay_arguments(values, Path(directory), Path(directory) / "stop")
 
 
 if __name__ == "__main__":

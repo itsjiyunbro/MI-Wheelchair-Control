@@ -30,6 +30,25 @@ namespace EEGWheelchairSimulator.Editor
         }
         public static void Run()=>CheckImport(false);
         public static void RunImportOnly()=>CheckImport(true);
+        public static void BuildReplayPlayer()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-replayBuildPath");
+            if (index < 0 || index + 1 >= args.Length)
+                throw new InvalidOperationException("Pass -replayBuildPath with the destination .exe path.");
+            string destination = System.IO.Path.GetFullPath(args[index + 1]);
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(destination));
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = new[] { ConvergenceHallB1Setup.ScenePath },
+                locationPathName = destination,
+                target = BuildTarget.StandaloneWindows64,
+                options = BuildOptions.None
+            });
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new InvalidOperationException("Replay build failed: " + report.summary.result);
+            Debug.Log("REPLAY_WINDOWS_BUILD_OK: " + destination);
+        }
         static void CheckImport(bool importOnly)
         {
             EditorSceneManager.OpenScene(ConvergenceHallB1Setup.ScenePath);

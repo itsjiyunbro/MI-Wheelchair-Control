@@ -36,6 +36,11 @@ namespace EEGWheelchairSimulator
 
         private void Awake()
         {
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-eegReplay") >= 0)
+            {
+                controlSource = WheelchairControlSource.Python;
+                Application.runInBackground = true;
+            }
             observedSource = controlSource;
             CaptureInitialPose();
             StopSimulation();
