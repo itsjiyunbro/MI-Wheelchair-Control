@@ -100,6 +100,7 @@ namespace EEGWheelchairSimulator.Editor
                 "Details/UpperStairLandingHeader",
                 "Details/UpperGalleryStub",
                 "Details/UpperBluebell/LandingSofa",
+                "Details/UpperBluebell/TallWindowWall",
             })
             {
                 var obj = first.transform.Find(path);
@@ -118,6 +119,15 @@ namespace EEGWheelchairSimulator.Editor
 
             var site = new GameObject("ConvergenceHallSiteExtensions").transform;
             site.position = first.position;
+
+            // Keep 1F Bluebell tall glazing only up to 1F ceiling (y=4.42m) so clear glass doesn't poke into 2F above UpperLanding
+            var glass1F = AssetDatabase.LoadAssetAtPath<Material>(Hlp.Mats + "BluebellRailGlass.mat") ?? Hlp.glass;
+            for (int i = 0; i < 5; i++)
+            {
+                float uWin = 14.8f - (i * 2.6f + 1.25f);
+                Hlp.Box(site, "Bluebell1FWindowPane_" + i, Hlp.At(uWin, 34.71f, 2.21f), new Vector3(.025f, 4.42f, 2.55f), glass1F);
+                Hlp.Box(site, "Bluebell1FWindowMullion_" + i, Hlp.At(14.8f - i * 2.6f, 34.71f, 2.21f), new Vector3(.09f, 4.42f, .09f), Hlp.black);
+            }
 
             // Cap uncovered 1F podium roofs (u=19..37 where 2F steps back)
             float podiumRoofY = Hlp.H + .05f;

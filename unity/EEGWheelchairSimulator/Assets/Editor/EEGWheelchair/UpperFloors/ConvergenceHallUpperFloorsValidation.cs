@@ -137,7 +137,10 @@ namespace EEGWheelchairSimulator.Editor
             {
                 new[] { new Vector2(0.5f, 15.0f), new Vector2(0.5f, 58.2f) },
                 new[] { new Vector2(2.0f, 27.2f), new Vector2(16.0f, 27.2f) },
-                new[] { new Vector2(4.5f, 17.45f), new Vector2(16.0f, 17.45f) },
+                new[] { new Vector2(2.0f, 17.45f), new Vector2(7.0f, 17.45f) },
+                new[] { new Vector2(7.3f, 36.2f), new Vector2(7.3f, 51.0f) },
+                new[] { new Vector2(7.3f, 50.2f), new Vector2(12.2f, 50.2f) },
+                new[] { new Vector2(7.3f, 50.2f), new Vector2(7.3f, 57.5f) },
                 new[] { new Vector2(-14.5f, 43.5f), new Vector2(0.5f, 43.5f) },
                 new[] { new Vector2(-14.5f, 34.8f), new Vector2(-14.5f, 57.9f) },
                 new[] { new Vector2(-26.5f, 58.1f), new Vector2(-13.0f, 58.1f) },
@@ -175,8 +178,8 @@ namespace EEGWheelchairSimulator.Editor
             foreach (var door in f2.GetComponentsInChildren<InteractiveDoor>())
             {
                 string label = door.Label ?? "";
-                Require(!label.Contains("EXIT") && !label.Contains("비상구") && !label.Contains("출입구") && !label.Contains("212") && !label.Contains("215") && !label.Contains("216"),
-                    "Exterior exit or locked RC/server entrance must not be openable: " + label);
+                foreach (string forbidden in new[] { "EXIT", "비상구", "출입구", "210", "212", "213", "214", "215", "216", "217", "218", "219", "205", "206", "207", "208", "소화용수", "물탱크", "기계실", "MDF", "방재실", "전기실" })
+                    Require(!label.Contains(forbidden), "Non-student or exterior door must not be openable: " + label);
             }
             var blockers2F = new[]
             {
@@ -186,11 +189,12 @@ namespace EEGWheelchairSimulator.Editor
                 new Vector2( 21.5f, 26.25f),
                 new Vector2( 21.5f, 31.9f),
                 new Vector2( 18.5f, 56.25f),
+                new Vector2( -1.0f, 25.5f),
                 new Vector2(  3.6f, 31.8f),
                 new Vector2( 15.0f, 34.8f),
                 new Vector2(  8.5f, 41.0f),
                 new Vector2(  4.5f, 16.5f),
-                new Vector2( 11.2f, 16.5f),
+                new Vector2(  8.0f, 17.45f),
                 new Vector2( 19.25f, 25.5f),
             };
             foreach (var p in blockers2F)
