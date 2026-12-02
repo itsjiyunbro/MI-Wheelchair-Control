@@ -265,7 +265,7 @@ namespace EEGWheelchairSimulator.Editor
                 new Vector2(-18.5f, 55.00f),// NorthWestTerraceExit inline wall/door
                 new Vector2(-17.0f, 46.75f),// VoidTerraceGlazing 4-bay frosted glass wall
                 new Vector2(-24.5f, 23.0f), // EastMainCorridorExit
-                new Vector2(-16.0f,  3.5f), // EastWingEndExit
+                new Vector2(-16.0f,  3.5f), // EastWingEndWall
                 new Vector2(  5.5f, 28.0f), // EastTerraceCourtyardWall
                 new Vector2( 19.0f, 23.75f),// EastLiftSouthExit
                 new Vector2( 14.0f, 56.25f),// SouthWestCorridorExit
@@ -274,6 +274,7 @@ namespace EEGWheelchairSimulator.Editor
                 new Vector2( -8.75f, 54.0f),// OpenStairRailV1
                 new Vector2( -7.625f, 49.0f),// OpenStairRailV0_Drop railing
                 new Vector2( -3.5f, 24.5f), // EastServiceRailV0 on 3F
+                new Vector2( -6.0f, 25.5f), // EastService3FMouthGuard on 3F
             };
             foreach (var p in blockers3F)
                 Require(!guard.CanOccupy(Hlp.World(f3.transform, p.x, p.y, .5f), Quaternion.identity),
@@ -428,6 +429,9 @@ namespace EEGWheelchairSimulator.Editor
                 (f3.transform, new Vector3(6.2f, 58.2f, 1.55f), new Vector3(4.3f, 62.3f, 1.40f), "3F_WestCoreStairFacingLift.png"),
                 (f3.transform, new Vector3(-14.2f, 55.0f, 1.65f), new Vector3(-8.75f, 51.2f, 1.15f), "3F_OpenStairAndFloorCheck.png"),
                 (f3.transform, new Vector3(-9.0f, 25.5f, 1.55f), new Vector3(-3.5f, 25.5f, 1.15f), "3F_EastServiceStairHole.png"),
+                (f3.transform, new Vector3(-13.2f, 25.2f, 1.55f), new Vector3(1.5f, 22.8f, 1.35f), "3F_EastLobbyPhotoMatch.png"),
+                (f3.transform, new Vector3(-16.0f, 21.0f, 1.55f), new Vector3(-16.0f, 4.0f, 1.35f), "3F_319To322DualDoors.png"),
+                (f3.transform, new Vector3(2.8f, 26.5f, 1.55f), new Vector3(11.5f, 22.0f, 1.35f), "3F_EastLiftWhiteCheck.png"),
                 (f2.transform, new Vector3(-42.0f, 92.0f, 25.0f), new Vector3(8.0f, 33.0f, -2.0f), "Ext_Iso_NW.png"),
                 (f2.transform, new Vector3(58.0f, -26.0f, 25.0f), new Vector3(8.0f, 33.0f, -2.0f), "Ext_Iso_SE.png"),
             };

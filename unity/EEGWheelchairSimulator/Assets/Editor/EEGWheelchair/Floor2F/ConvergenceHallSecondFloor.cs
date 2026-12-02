@@ -145,6 +145,7 @@ namespace EEGWheelchairSimulator.Editor
             var svcSlope = Hlp.Box(svc, "SlopeSupport", (svcSb + svcSt) / 2f, new Vector3(1.94f, .14f, Vector3.Distance(svcSb, svcSt)), Hlp.stone);
             svcSlope.localRotation = Quaternion.LookRotation(svcSt - svcSb);
             Hlp.Box(svc, "ApproachFloor", Hlp.At(svcStart + .15f, 25.5f, -.04f), new Vector3(1.94f, .08f, .30f), Hlp.stone, true);
+            Hlp.Box(svc, "TopThresholdSlab", Hlp.At(-5.96f, 25.5f, Hlp.StoreyRise - .06f), new Vector3(1.94f, .12f, .18f), Hlp.stone, true);
             Hlp.AddStairRail(svc, Hlp.At(svcStart, 24.64f, 0f), Hlp.At(svcStart - svcRun, 24.64f, Hlp.StoreyRise));
             Hlp.AddStairRail(svc, Hlp.At(svcStart, 26.36f, 0f), Hlp.At(svcStart - svcRun, 26.36f, Hlp.StoreyRise));
             Hlp.StairMouthGuard(details, "EastServiceStairMouthGuard", Hlp.At(-1.0f, 25.5f), 180f, 2.0f);

@@ -66,7 +66,7 @@ namespace EEGWheelchairSimulator.Editor
             lamp = Surface("1F_LampDiffuser", new Color(.98f, .98f, .95f));
             red = Surface("1F_ExtinguisherRed", new Color(.64f, .035f, .03f));
             green = Surface("1F_ExitGreen", new Color(.025f, .38f, .23f));
-            brick = AssetDatabase.LoadAssetAtPath<Material>(Mats + "1F_ExitBrick.mat") ?? Surface("1F_ExitBrick", new Color(.52f, .25f, .17f));
+            brick = Surface("3F_BrickMasonry", Color.white, EnsureBrickTexture(), .9f);
             stairTile = AssetDatabase.LoadAssetAtPath<Material>(Mats + "StairTile.mat") ?? tile;
             yellow = AssetDatabase.LoadAssetAtPath<Material>(Mats + "TactileYellow.mat") ?? Surface("TactileYellow", new Color(.85f, .68f, .12f));
 
@@ -82,6 +82,38 @@ namespace EEGWheelchairSimulator.Editor
             if (!font) throw new Exception("NotoSansCJKkr-Regular.otf missing.");
             obstacle = LayerMask.NameToLayer("WheelchairObstacle");
             if (obstacle < 0) throw new Exception("WheelchairObstacle layer missing.");
+        }
+
+        static string EnsureBrickTexture()
+        {
+            const string texName = "BrickMasonryTexture";
+            string path = Mats + texName + ".asset";
+            const int w = 128, h = 128;
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(path) ?? new Texture2D(w, h, TextureFormat.RGBA32, true);
+            var mortar = new Color(.64f, .61f, .57f, 1f);
+            var palette = new[] { new Color(.48f, .21f, .15f), new Color(.42f, .18f, .13f), new Color(.53f, .24f, .17f), new Color(.45f, .20f, .14f) };
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    int row = x / 16, rx = x % 16;
+                    int yOff = (row % 2) * 16;
+                    int ry = (y + yOff) % 32, col = ((y + yOff) / 32) % 4;
+                    bool isMortar = rx < 2 || ry < 2;
+                    if (isMortar) tex.SetPixel(x, y, mortar);
+                    else
+                    {
+                        float grain = (((x * 13 + y * 29) & 15) - 7) * .003f;
+                        var b = palette[(row * 3 + col) & 3];
+                        tex.SetPixel(x, y, new Color(b.r + grain, b.g + grain * .6f, b.b + grain * .5f, 1f));
+                    }
+                }
+            }
+            tex.wrapMode = TextureWrapMode.Repeat;
+            tex.Apply();
+            if (!AssetDatabase.Contains(tex)) AssetDatabase.CreateAsset(tex, path);
+            else EditorUtility.SetDirty(tex);
+            return texName;
         }
 
         public static Transform Box(Transform p, string n, Vector3 at, Vector3 size, Material m, bool collision = false)
@@ -510,10 +542,12 @@ namespace EEGWheelchairSimulator.Editor
             g.localPosition = At(10.5f, 25.5f);
             g.localRotation = Quaternion.Euler(0, 90, 0);
             g.localScale = Vector3.one;
-            var finish = AssetDatabase.LoadAssetAtPath<Material>(Mats + "B112ExposedConcrete.mat");
-            Wall(g, "CoreLeftConcrete", g.InverseTransformPoint(At(8, 21.95f)), 90, 7.1f, floorTag, solid: finish);
-            Wall(g, "CoreRightConcrete", g.InverseTransformPoint(At(13, 21.95f)), -90, 7.1f, floorTag, solid: finish);
-            Wall(g, "CoreRearConcrete", g.InverseTransformPoint(At(10.5f, 18.4f)), 180, 5, floorTag, solid: finish);
+            var concreteMat = AssetDatabase.LoadAssetAtPath<Material>(Mats + "B112ExposedConcrete.mat");
+            foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
+                if (r.sharedMaterial == concreteMat && !r.name.Contains("Floor")) r.sharedMaterial = white;
+            Wall(g, "CoreLeftConcrete", g.InverseTransformPoint(At(8, 21.95f)), 90, 7.1f, floorTag, solid: white);
+            Wall(g, "CoreRightConcrete", g.InverseTransformPoint(At(13, 21.95f)), -90, 7.1f, floorTag, solid: white);
+            Wall(g, "CoreRearConcrete", g.InverseTransformPoint(At(10.5f, 18.4f)), 180, 5, floorTag, solid: white);
             Rect(roofs, "NorthElevatorHallCeiling", new R(8, 18.4f, 13, 25.5f), H + .05f, .1f, white);
             Downlight(details, 10.5f, 24.3f);
             Downlight(details, 10.5f, 22.9f);
@@ -526,13 +560,17 @@ namespace EEGWheelchairSimulator.Editor
             foreach (string n in new[] { "FrontLeftPier", "FrontRightPier" })
             {
                 var pier = g.Find(n);
+                pier.GetComponent<Renderer>().sharedMaterial = white;
                 float side = n.Contains("Left") ? -1 : 1;
                 pier.localPosition = new Vector3(side * 1.825f, H / 2, .06f);
                 pier.localScale = new Vector3(1.35f, H, .12f);
                 var col = g.Find(n + "Collision").GetComponent<BoxCollider>();
                 col.center = pier.localPosition;
                 col.size = pier.localScale;
+                Box(g, n + "Skirting", new Vector3(side * 1.825f, .035f, -.006f), new Vector3(1.35f, .07f, .014f), black);
             }
+            var liftLintel = g.Find("Lintel");
+            if (liftLintel) liftLintel.GetComponent<Renderer>().sharedMaterial = white;
             return g;
         }
 
@@ -646,6 +684,7 @@ namespace EEGWheelchairSimulator.Editor
             if (withCeiling) Rect(g, "StairwellCeiling", new R(r.u0, r.v0, r.u1, r.v1), enclosure + .05f, .1f, white);
             var f = Face(g, "StairDoor", At((r.u0 + r.u1) / 2, r.v1), 90);
             Door(f, floorTag, "STAIR", "계단실", "Stair", 1.0f);
+            ExitSign(f, new Vector3(0, 2.55f, -.035f));
             Panel(f, "StairFrontLeft", -(r.u1 - r.u0) / 2, -.55f, false);
             Panel(f, "StairFrontRight", .55f, (r.u1 - r.u0) / 2, false);
         }
