@@ -30,16 +30,24 @@ namespace EEGWheelchairSimulator
         private bool lastRunning;
         private string lastConnection, lastPrediction;
         private int lastConfidenceTenths = -1;
+        private int baseConnectionFontSize = -1;
         private Button sourceButton;
 
         private void OnEnable()
         {
             hasDisplayed = false;
+            if (connectionText != null && baseConnectionFontSize < 0)
+                baseConnectionFontSize = connectionText.fontSize;
             if (controlText != null)
             {
                 sourceButton = controlText.GetComponent<Button>();
                 if (sourceButton == null) sourceButton = controlText.gameObject.AddComponent<Button>();
                 sourceButton.targetGraphic = controlText;
+                var colors = sourceButton.colors;
+                colors.highlightedColor = new Color(0.55f, 0.95f, 0.90f, 1f);
+                colors.pressedColor = new Color(0.35f, 0.80f, 0.75f, 1f);
+                sourceButton.colors = colors;
+                sourceButton.navigation = new Navigation { mode = Navigation.Mode.None };
                 controlText.raycastTarget = true;
                 sourceButton.onClick.AddListener(SwitchControlSource);
             }
@@ -97,12 +105,17 @@ namespace EEGWheelchairSimulator
 
             bool python = simulation != null && simulation.ControlSource == WheelchairControlSource.Python;
             bool connected = python && receiver != null && receiver.IsConnected;
+            bool timedOut = connected && receiver.CommandTimedOut;
             bool hasPrediction = connected && receiver.HasPrediction;
-            string connection = !python ? "-" : connected ? (receiver.CommandTimedOut ? "CONNECTED / TIMEOUT STOP" : "CONNECTED") : "WAITING";
+            string connection = !python ? "-" : connected ? (timedOut ? "CONNECTED / TIMEOUT STOP" : "CONNECTED") : "WAITING";
             string prediction = hasPrediction ? receiver.LastReceivedCommand : "-";
             int confidenceTenths = hasPrediction ? (int)System.Math.Round(receiver.LastConfidence * 1000) : -1;
             if (connectionText != null && (!hasDisplayed || lastConnection != connection))
+            {
+                if (baseConnectionFontSize > 0)
+                    connectionText.fontSize = timedOut ? Mathf.Min(baseConnectionFontSize, 12) : baseConnectionFontSize;
                 connectionText.text = "CONNECTION: " + connection;
+            }
             if (predictionText != null && (!hasDisplayed || lastPrediction != prediction))
                 predictionText.text = "PREDICTION: " + prediction;
             if (confidenceText != null && (!hasDisplayed || lastConfidenceTenths != confidenceTenths))

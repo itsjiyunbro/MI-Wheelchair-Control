@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-from send_eeg_predictions import replay_schedule, send
+from send_eeg_predictions import ReplayCancelled, replay_schedule, send
 from replay_launcher import replay_arguments
 
 
@@ -162,6 +162,18 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(events[-1]["event"], "cancelled")
             self.assertIn("cancel_stop", [event["event"] for event in events])
             self.assertEqual(json.loads((session / "predictions.json").read_text())[0]["command"], "RIGHT")
+
+    def test_cancel_before_first_packet_uses_sequence_one(self):
+        sent = []
+        connection = MagicMock()
+        connection.__enter__.return_value = connection
+        connection.sendall.side_effect = lambda data: sent.append(json.loads(data))
+        with patch("send_eeg_predictions.socket.create_connection", return_value=connection), \
+                patch("send_eeg_predictions.time.sleep"):
+            with self.assertRaises(ReplayCancelled):
+                send([(("Right", "RIGHT", 0.95), 1.0)], 5055, stop_requested=lambda: True)
+        self.assertEqual(len(sent), 1)
+        self.assertEqual((sent[0]["command"], sent[0]["sequence"]), ("STOP", 1))
 
     def test_cancel_during_inference_terminates_the_child(self):
         with tempfile.TemporaryDirectory() as directory:

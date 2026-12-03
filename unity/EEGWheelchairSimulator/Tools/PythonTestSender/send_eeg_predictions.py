@@ -44,6 +44,7 @@ def infer(predict_script, predict_args, stop_requested=lambda: False):
         [sys.executable, str(predict_script), *predict_args],
         stdout=subprocess.PIPE,
         encoding="utf-8",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     try:
         while True:
@@ -185,7 +186,7 @@ def send(schedule, port, session=None, stop_requested=None):
         total = sum(duration for _, duration in schedule)
         if session:
             session.emit("connected", total_seconds=total, packets=len(schedule))
-        sequence = 0
+        sent_sequence = 0
         try:
             for sequence, ((label, command, confidence), duration) in enumerate(schedule, 1):
                 if stop_requested is None:
@@ -200,6 +201,7 @@ def send(schedule, port, session=None, stop_requested=None):
                 }
                 line = json.dumps(packet, allow_nan=False, separators=(",", ":")) + "\n"
                 connection.sendall(line.encode("utf-8"))
+                sent_sequence = sequence
                 print(f"EEG #{sequence} t={offset:.3f}s: {label} -> {command} ({confidence:.6f})", flush=True)
                 if session:
                     session.emit("sent", **packet, label=label, scheduled_seconds=offset,
@@ -213,7 +215,7 @@ def send(schedule, port, session=None, stop_requested=None):
         except (ReplayCancelled, KeyboardInterrupt):
             # Best effort STOP before closing this connection. EOF also clears Unity input.
             try:
-                packet = {"command": "STOP", "confidence": 0.0, "timestamp": time.time(), "sequence": sequence + 1}
+                packet = {"command": "STOP", "confidence": 0.0, "timestamp": time.time(), "sequence": sent_sequence + 1}
                 connection.sendall((json.dumps(packet) + "\n").encode("utf-8"))
                 time.sleep(0.1)
                 if session:

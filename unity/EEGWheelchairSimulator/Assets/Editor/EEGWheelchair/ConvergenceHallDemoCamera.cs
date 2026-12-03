@@ -67,6 +67,7 @@ namespace EEGWheelchairSimulator.Editor
             var free=UnityEngine.Object.FindFirstObjectByType<DemoFreeCamera>();var follow=free.GetComponent<CameraFollow>();var sim=UnityEngine.Object.FindFirstObjectByType<SimulationController>();var chair=UnityEngine.Object.FindFirstObjectByType<WheelchairMovement>();
             var hud=UnityEngine.Object.FindFirstObjectByType<WheelchairStatusUI>();var canvas=hud.GetComponent<Canvas>();var panel=hud.transform.Find("StatusPanel");var button=panel.Find("FreeCameraButton").GetComponent<Button>();var viewButton=panel.Find("CameraViewButton").GetComponent<Button>();
             var keyboard=InputSystem.AddDevice<Keyboard>();var mouse=InputSystem.AddDevice<Mouse>();
+            keyboard.MakeCurrent();mouse.MakeCurrent();
             try
             {
                 sim.ResetSimulation();sim.SetControlSource(WheelchairControlSource.Python);sim.StartSimulation();follow.SetViewMode(WheelchairViewMode.FirstPerson);
@@ -101,7 +102,10 @@ namespace EEGWheelchairSimulator.Editor
                 Click(button);var door=GameObject.Find("ConvergenceHallB1").transform.Find("PlanDoors/B112_East_North").GetComponent<InteractiveDoor>();door.SetProgressInstant(0);
                 free.transform.position=door.InteractionPoint+door.transform.forward*.70f;free.transform.LookAt(door.InteractionPoint);for(int i=0;i<3;i++)yield return null;
                 InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.E));for(int i=0;i<3;i++)yield return null;Check(!door.WantsOpen,"E altitude control also opened a door");
-                InputSystem.QueueStateEvent(keyboard,new KeyboardState());for(int i=0;i<2;i++)yield return null;InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.R));for(int i=0;i<4;i++)yield return null;
+                InputSystem.QueueStateEvent(keyboard,new KeyboardState());for(int i=0;i<2;i++)yield return null;
+                // Restore camera height inside DoorInteractor reach after E altitude climb on slow batch frames.
+                free.transform.position=door.InteractionPoint+door.transform.forward*.70f;free.transform.LookAt(door.InteractionPoint);for(int i=0;i<2;i++)yield return null;
+                InputSystem.QueueStateEvent(keyboard,new KeyboardState(Key.R));for(int i=0;i<4;i++)yield return null;
                 Check(door.WantsOpen,"R did not operate door from free camera");InputSystem.QueueStateEvent(keyboard,new KeyboardState());for(int i=0;i<2;i++)yield return null;
                 free.ExitFreeView();sim.ResetSimulation();sim.SetControlSource(WheelchairControlSource.Keyboard);
                 var doors=ConvergenceHallDoorValidation.RunChecks(Path.Combine(folder,"DoorChecks"));Directory.CreateDirectory(Path.Combine(folder,"DoorChecks"));while(doors.MoveNext())yield return doors.Current;

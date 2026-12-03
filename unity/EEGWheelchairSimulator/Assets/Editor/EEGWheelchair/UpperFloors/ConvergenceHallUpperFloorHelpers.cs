@@ -13,6 +13,7 @@ namespace EEGWheelchairSimulator.Editor
     {
         public const float H = 2.85f;
         public const float StoreyRise = 4.50f;
+        public const float UpperStoreyRise = 3.26f;
         public const string Mats = "Assets/Art/Materials/ConvergenceHall/";
 
         public struct R
@@ -23,7 +24,7 @@ namespace EEGWheelchairSimulator.Editor
         }
 
         public static Material white, navy, black, silver, stone, tile, wood, concrete, mint, glass, frostedGlass, lamp, red, green, brick, stairTile, yellow;
-        public static Material contBlue, contGray, contNavy, contWhite, meshCeil, chairOak, chairCream;
+        public static Material contBlue, contGray, contNavy, contWhite, meshCeil, chairOak, chairCream, steelDoor;
         public static Font font;
         public static int obstacle;
 
@@ -77,6 +78,7 @@ namespace EEGWheelchairSimulator.Editor
             meshCeil = Surface("2F_MeshCeiling", new Color(.18f, .19f, .20f));
             chairOak = Surface("2F_ChairOak", new Color(.58f, .40f, .22f));
             chairCream = Surface("2F_ChairCream", new Color(.86f, .84f, .78f));
+            steelDoor = Surface("3F_SteelDoorGray", new Color(.68f, .70f, .72f));
 
             font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Art/Fonts/ConvergenceHall/NotoSansCJKkr-Regular.otf");
             if (!font) throw new Exception("NotoSansCJKkr-Regular.otf missing.");
@@ -163,10 +165,10 @@ namespace EEGWheelchairSimulator.Editor
                 Box(g, name, new Vector3(mid, H / 2, .065f), new Vector3(w, H, .13f), solid ? solid : white, true);
             else
             {
-                var bandMat = frosted ? frostedGlass : glass;
-                Box(g, name + "GlassLow", new Vector3(mid, .14f, .062f), new Vector3(w, .25f, .020f), bandMat);
-                Box(g, name + "Privacy", new Vector3(mid, 1.31f, .063f), new Vector3(w, 2.08f, .022f), frosted ? frostedGlass : mint);
-                Box(g, name + "GlassHigh", new Vector3(mid, 2.60f, .062f), new Vector3(w, .49f, .020f), bandMat);
+                // Clear vision bands at bottom & top with privacy film strictly in the mid band per real 2F/3F photos.
+                Box(g, name + "GlassLow", new Vector3(mid, .25f, .062f), new Vector3(w, .48f, .020f), glass);
+                Box(g, name + "Privacy", new Vector3(mid, 1.44f, .063f), new Vector3(w, 1.90f, .022f), frosted ? frostedGlass : mint);
+                Box(g, name + "GlassHigh", new Vector3(mid, 2.62f, .062f), new Vector3(w, .45f, .020f), glass);
                 var barrier = g.gameObject.AddComponent<BoxCollider>();
                 barrier.center = new Vector3(mid, H / 2, .065f);
                 barrier.size = new Vector3(w, H, .13f);
@@ -353,6 +355,18 @@ namespace EEGWheelchairSimulator.Editor
                         }
                         if (Mathf.Abs(x) + deskWidth / 2 > width / 2 - .15f) continue;
                         var desk = P.Instance(interior, "TwoSeatFoldingDesk", $"Desk_{rows}_{column}", new Vector3(x, 0, z));
+                        if (computers)
+                        {
+                            foreach (int seat in new[] { -1, 1 })
+                            {
+                                var pc = P.Group(interior, $"PC_{rows}_{column}_{seat}");
+                                pc.localPosition = new Vector3(x + seat * .34f, .74f, z);
+                                Box(pc, "Monitor", new Vector3(0, .24f, .08f), new Vector3(.46f, .30f, .035f), black);
+                                Box(pc, "Screen", new Vector3(0, .24f, .06f), new Vector3(.42f, .25f, .008f), contNavy);
+                                Box(pc, "Stand", new Vector3(0, .08f, .10f), new Vector3(.08f, .14f, .08f), black);
+                                Box(pc, "Tower", new Vector3(seat * .26f, -.46f, .05f), new Vector3(.18f, .44f, .42f), chairCream);
+                            }
+                        }
                         foreach (int seat in new[] { -1, 1 })
                             P.Instance(interior, "BlueMeshChair", $"Chair_{rows}_{column}_{seat}", new Vector3(x + seat * .36f, 0, z - .60f));
                     }
@@ -533,7 +547,7 @@ namespace EEGWheelchairSimulator.Editor
             }
         }
 
-        public static Transform CopyNorthElevatorHall(GameObject basement, Transform architecture, Transform roofs, Transform details, string floorTag, string displayCode)
+        public static Transform CopyNorthElevatorHall(GameObject basement, Transform architecture, Transform roofs, Transform details, string floorTag, string displayCode, bool steelPanelsGrey = false)
         {
             var source = basement.transform.Find("CoreHalls/B112ElevatorHall");
             foreach (var d in source.GetComponentsInChildren<InteractiveDoor>(true)) d.ResetDoor();
@@ -545,6 +559,11 @@ namespace EEGWheelchairSimulator.Editor
             var concreteMat = AssetDatabase.LoadAssetAtPath<Material>(Mats + "B112ExposedConcrete.mat");
             foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
                 if (r.sharedMaterial == concreteMat && !r.name.Contains("Floor")) r.sharedMaterial = white;
+            if (steelPanelsGrey)
+            {
+                var svc = g.Find("ServicePanels");
+                if (svc) TintSteelServicePanels(svc);
+            }
             Wall(g, "CoreLeftConcrete", g.InverseTransformPoint(At(8, 21.95f)), 90, 7.1f, floorTag, solid: white);
             Wall(g, "CoreRightConcrete", g.InverseTransformPoint(At(13, 21.95f)), -90, 7.1f, floorTag, solid: white);
             Wall(g, "CoreRearConcrete", g.InverseTransformPoint(At(10.5f, 18.4f)), 180, 5, floorTag, solid: white);
@@ -574,7 +593,7 @@ namespace EEGWheelchairSimulator.Editor
             return g;
         }
 
-        public static void CopySouthElevatorAndStairwell(GameObject basement, Transform architecture, Transform details, string floorTag, string displayCode, bool buildCeiling = true)
+        public static void CopySouthElevatorAndStairwell(GameObject basement, Transform architecture, Transform details, string floorTag, string displayCode, bool buildCeiling = true, bool steelPanelsGrey = false)
         {
             var source = basement.transform.Find("CoreHalls/B109ElevatorHall");
             foreach (var d in source.GetComponentsInChildren<InteractiveDoor>(true)) d.ResetDoor();
@@ -587,9 +606,17 @@ namespace EEGWheelchairSimulator.Editor
             var westPhotoMat = AssetDatabase.LoadAssetAtPath<Material>(Mats + "WestLiftPhotoWhite.mat");
             foreach (var r in hall.GetComponentsInChildren<MeshRenderer>(true))
                 if (westPhotoMat && r.sharedMaterial == westPhotoMat) r.sharedMaterial = white;
+            if (steelPanelsGrey)
+            {
+                var svc = hall.Find("ServicePanels");
+                if (svc) TintSteelServicePanels(svc);
+            }
             const float depth = 5.976f, width = 4.32f;
             Box(hall, "CoreLeftWall", new Vector3(-width / 2 + .06f, H / 2, depth / 2), new Vector3(.12f, H, depth), finish, true);
-            Box(hall, "CoreRightWall", new Vector3(width / 2 - .06f, H / 2, depth / 2), new Vector3(.12f, H, depth), finish, true);
+            // Opposite wall (+width/2 = u=3.90, facing LeftWallElevator) opens at z=0.80 (v=60.20) into SouthStairwell on both 2F and 3F.
+            Box(hall, "CoreRightFront", new Vector3(width / 2 - .06f, H / 2, .125f), new Vector3(.12f, H, .25f), finish, true);
+            Box(hall, "CoreRightBack", new Vector3(width / 2 - .06f, H / 2, (1.35f + depth) / 2f), new Vector3(.12f, H, depth - 1.35f), finish, true);
+            Box(hall, "CoreRightLintel", new Vector3(width / 2 - .06f, (2.30f + H) / 2f, .80f), new Vector3(.12f, H - 2.30f, 1.10f), finish, true);
             Box(hall, "CoreBackWall", new Vector3(0, H / 2, depth - .06f), new Vector3(width - .24f, H, .12f), finish, true);
             OpenWestHallFront(hall, finish);
             Box(hall, "HallCeiling", new Vector3(0, H + .05f, depth / 2), new Vector3(width, .1f, depth), white);
@@ -602,58 +629,24 @@ namespace EEGWheelchairSimulator.Editor
             serial.ApplyModifiedPropertiesWithoutUndo();
 
             Wall(architecture, "WestLiftRightFill", At(8.28f, 59.4f), -90, .24f, floorTag, solid: finish);
-            Wall(architecture, "WestCoreDivider", At(3.72f, 59.4f), -90, .24f, floorTag, solid: finish);
+            Wall(architecture, "WestStairCloseV0", At(1.92f, 59.40f), -90, 3.84f, floorTag, solid: finish);
             Rect(details, "WestCoreGrayFloor", new R(3.6f, 59.4f, 8.4f, 66), -.045f, .08f, tile);
             Downlight(details, 6.4f, 60.4f);
             Downlight(details, 6.4f, 63.7f);
 
-            source = basement.transform.Find("CoreHalls/B109Stairwell");
-            foreach (var d in source.GetComponentsInChildren<InteractiveDoor>(true)) d.ResetDoor();
-            var stair = UnityEngine.Object.Instantiate(source.gameObject, details).transform;
-            stair.name = "SouthStairwell";
-            stair.localPosition = At(1.8f, 59.4f);
-            stair.localRotation = Quaternion.Euler(0, -90, 0);
-            stair.localScale = Vector3.one;
-            foreach (string name in new[] { "SwitchbackStairs", "UnderStairStorage", "Landing", "StairFlightBlocker", "DoorFrameLeft", "DoorFrameRight", "DoorFrameTop", "StairSign", "StairSignBacking", "ReferencePlacard" })
-            {
-                var sub = stair.Find(name);
-                if (sub) sub.gameObject.SetActive(false);
-            }
-            foreach (string name in new[] { "ExitMarker", "ExitMarkerBacking" })
-            {
-                var sign = stair.Find(name);
-                if (sign) sign.gameObject.SetActive(false);
-            }
-            const float sw = 3.528f, sh = 4.46f, stairDepth = 6.60f;
-            var originalLintel = stair.Find("Lintel");
-            var doorSurroundFinish = white;
-            architecture.Find("WestCoreDivider/Wall").GetComponent<Renderer>().sharedMaterial = doorSurroundFinish;
-            if (originalLintel) originalLintel.gameObject.SetActive(false);
-            var lintelCol = stair.Find("LintelCollision");
-            if (lintelCol) lintelCol.gameObject.SetActive(false);
-            foreach (string pierName in new[] { "FrontLeftPier", "FrontRightPier" })
-            {
-                var pier = stair.Find(pierName);
-                if (pier) pier.GetComponent<Renderer>().sharedMaterial = white;
-            }
-            Panel(stair, "StairLeftWall", -.92f, -.18f, false);
-            Panel(stair, "StairRightWall", .88f, .92f, false);
-            Box(stair, "PierSkirtingL", new Vector3(-1.332f, .035f, -.006f), new Vector3(.864f, .07f, .014f), black);
-            Box(stair, "PierSkirtingR", new Vector3(1.332f, .035f, -.006f), new Vector3(.864f, .07f, .014f), black);
+            var stair = P.Group(details, "SouthStairwell");
+            stair.localPosition = At(3.96f, 60.20f);
+            stair.localRotation = Quaternion.identity;
             var stairDoor = P.Group(stair, "StairDoor");
-            stairDoor.localPosition = new Vector3(.35f, 0, 0);
             Door(stairDoor, floorTag, "STAIR", "계단실", "Stair", 1.0f, addPlaque: true);
             ExitSign(stairDoor, new Vector3(0, 2.55f, -.035f));
-            const float facadeDepth = .12f;
-            float sideCentre = (stairDepth + facadeDepth) / 2;
-            float sideDepth = stairDepth - facadeDepth;
-            Box(stair, "LeftWall", new Vector3(-sw / 2 + .06f, sh / 2, sideCentre), new Vector3(.12f, sh, sideDepth), white, true);
-            Box(stair, "RightWall", new Vector3(sw / 2 - .06f, sh / 2, sideCentre), new Vector3(.12f, sh, sideDepth), white, true);
-            Box(stair, "BackWall", new Vector3(0, sh / 2, stairDepth - .06f), new Vector3(sw - .24f, sh, .12f), white, true);
-            Box(stair, "HighFrontWall", new Vector3(0, (H + sh) / 2, .06f), new Vector3(sw, sh - H, .12f), white, true);
-            if (buildCeiling) Box(stair, "StairwellCeiling", new Vector3(0, sh + .05f, stairDepth / 2), new Vector3(sw, .1f, stairDepth), white);
-            Wall(architecture, "WestStairOuterFill", At(.018f, 59.4f), -90, .036f, floorTag);
-            Wall(architecture, "WestStairInnerFill", At(3.582f, 59.4f), -90, .036f, floorTag, solid: doorSurroundFinish);
+
+            float sh = UpperStoreyRise - (buildCeiling ? .10f : .04f);
+            Box(stair, "RightWall", new Vector3(-5.74f, sh / 2f, 2.04f), new Vector3(.12f, sh, 3.84f), white, true);
+            Box(stair, "BackWall", new Vector3(-2.50f, sh / 2f, 3.90f), new Vector3(6.60f, sh, .12f), white, true);
+            Box(stair, "HighEastWall", new Vector3(.74f, (H + sh) / 2f, 2.04f), new Vector3(.12f, sh - H, 3.84f), white, true);
+            Box(stair, "HighFrontWall", new Vector3(-2.19f, (H + sh) / 2f, .06f), new Vector3(5.98f, sh - H, .12f), white, true);
+            if (buildCeiling) Box(stair, "StairwellCeiling", new Vector3(-2.50f, sh + .05f, 1.98f), new Vector3(6.60f, .1f, 3.84f), white);
         }
 
         static void OpenWestHallFront(Transform hall, Material finish)
@@ -687,6 +680,61 @@ namespace EEGWheelchairSimulator.Editor
             ExitSign(f, new Vector3(0, 2.55f, -.035f));
             Panel(f, "StairFrontLeft", -(r.u1 - r.u0) / 2, -.55f, false);
             Panel(f, "StairFrontRight", .55f, (r.u1 - r.u0) / 2, false);
+        }
+
+        public static void TintSteelServicePanels(Transform servicePanels)
+        {
+            foreach (var r in servicePanels.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                string nm = r.gameObject.name;
+                if (nm == "WhiteLeaf" || nm.StartsWith("Frame") || nm.StartsWith("WhiteFrame"))
+                    r.sharedMaterial = steelDoor;
+            }
+        }
+
+        public static void SteelServiceDoor(Transform parent, string name, Vector3 pos, float yaw, string code, string labelText, float width = 0.92f)
+        {
+            const float dh = 2.18f, bottom = .02f;
+            var g = Face(parent, name, pos, yaw);
+            float midY = bottom + dh / 2f;
+            foreach (int s in new[] { -1, 1 })
+                Box(g, "FrameStile" + s, new Vector3(s * (width / 2f + .022f), midY, -.008f), new Vector3(.044f, dh + .05f, .048f), steelDoor);
+            Box(g, "FrameHeader", new Vector3(0, bottom + dh + .022f, -.008f), new Vector3(width + .088f, .044f, .048f), steelDoor);
+            Box(g, "SteelLeaf", new Vector3(0, midY, -.010f), new Vector3(width, dh, .034f), steelDoor, true);
+            foreach (float y in new[] { .89f, 1.03f })
+            {
+                P.Cylinder(g, "LockCyl_" + y, new Vector3(-width / 2f + .13f, y, -.032f), new Vector3(.040f, .014f, .040f), silver, Quaternion.Euler(90, 0, 0));
+                Box(g, "LockSlot_" + y, new Vector3(-width / 2f + .13f, y, -.040f), new Vector3(.015f, .003f, .003f), black);
+            }
+            foreach (float y in new[] { .24f, 1.15f, 1.96f })
+                P.Cylinder(g, "Hinge_" + y, new Vector3(width / 2f + .018f, y, -.024f), new Vector3(.022f, .075f, .022f), silver, Quaternion.identity);
+            var sign = P.Group(g, "UtilityPlacard_" + code);
+            sign.localPosition = new Vector3(0, 1.56f, -.030f);
+            Box(sign, "Backing", Vector3.zero, new Vector3(.155f, .175f, .006f), navy);
+            Box(sign, "YellowBar", new Vector3(0, .062f, -.004f), new Vector3(.136f, .028f, .003f), yellow);
+            Label(sign, "Warning", "관계자 외 출입금지", new Vector3(0, .062f, -.006f), new Vector2(.132f, .025f), new Color(.06f, .07f, .10f), 26);
+            Label(sign, "Title", labelText, new Vector3(0, -.018f, -.005f), new Vector2(.136f, .070f), Color.white, 42);
+        }
+
+        public static void Add3FCableRailing(Transform details, string name, Vector3 a, Vector3 b)
+        {
+            var rg = P.Group(details, name);
+            Vector3 diff = b - a;
+            float len = diff.magnitude;
+            if (len < .02f) return;
+            rg.localPosition = (a + b) / 2f;
+            rg.localRotation = Quaternion.LookRotation(diff.normalized);
+            Box(rg, "FloorCurb", new Vector3(0, .022f, 0), new Vector3(.042f, .044f, len), black);
+            Box(rg, "TopRail", new Vector3(0, 1.02f, 0), new Vector3(.032f, .028f, len), black);
+            foreach (float barY in new[] { .26f, .51f, .76f })
+                Box(rg, "Cable_" + barY, new Vector3(0, barY, 0), new Vector3(.011f, .011f, len), black);
+            int posts = Mathf.Max(1, Mathf.RoundToInt(len / 1.55f));
+            for (int k = 0; k <= posts; k++)
+                Box(rg, "Post_" + k, new Vector3(0, .52f, Mathf.Lerp(-len / 2f, len / 2f, k / (float)posts)), new Vector3(.026f, 1.02f, .026f), black);
+            var col = rg.gameObject.AddComponent<BoxCollider>();
+            col.center = new Vector3(0, .55f, 0);
+            col.size = new Vector3(.13f, 1.10f, len);
+            rg.gameObject.layer = obstacle;
         }
 
         public static void AddStairRail(Transform parent, Vector3 start, Vector3 end)

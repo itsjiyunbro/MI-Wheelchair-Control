@@ -16,7 +16,6 @@ from tkinter import filedialog, messagebox, ttk
 
 
 HERE = Path(__file__).resolve().parent
-EVALUATE = HERE.parents[2] / "evaluate"
 MODELS = ("eegnet", "shallow_convnet", "eeg_tcnet", "lmda")
 STATE = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "EEGWheelchairSimulator"
 

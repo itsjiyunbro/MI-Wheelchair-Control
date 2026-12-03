@@ -19,16 +19,29 @@ namespace EEGWheelchairSimulator.Editor
             if (!Application.isBatchMode)
                 throw new InvalidOperationException("Run these checks in batch mode with the project closed.");
             Scene scene = SceneManager.GetActiveScene();
+            if (string.IsNullOrEmpty(scene.path))
+                scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ConvergenceHallB1Setup.ScenePath);
             var source = scene.GetRootGameObjects().Single(root => root.name == "StatusCanvas");
             var chair = new GameObject("Step04StateCheck") { hideFlags = HideFlags.HideAndDontSave };
+            chair.SetActive(false);
             GameObject clone = UnityEngine.Object.Instantiate(source);
             clone.hideFlags = HideFlags.HideAndDontSave;
             try
             {
                 var movement = chair.AddComponent<WheelchairMovement>();
+                var simulation = chair.AddComponent<SimulationController>();
+                var movementSerialized = new SerializedObject(movement);
+                movementSerialized.FindProperty("simulation").objectReferenceValue = simulation;
+                movementSerialized.ApplyModifiedPropertiesWithoutUndo();
+                var simSerialized = new SerializedObject(simulation);
+                simSerialized.FindProperty("movement").objectReferenceValue = movement;
+                simSerialized.ApplyModifiedPropertiesWithoutUndo();
+                chair.SetActive(true);
+                simulation.StartSimulation();
                 var hud = clone.GetComponent<WheelchairStatusUI>();
                 var serialized = new SerializedObject(hud);
                 serialized.FindProperty("movement").objectReferenceValue = movement;
+                serialized.FindProperty("simulation").objectReferenceValue = simulation;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 Text moveText = clone.transform.Find("StatusPanel/MoveText").GetComponent<Text>();
                 Text steeringText = clone.transform.Find("StatusPanel/SteeringText").GetComponent<Text>();
@@ -84,11 +97,12 @@ namespace EEGWheelchairSimulator.Editor
                     Check(Vector3.Distance(chair.transform.position, new Vector3(0f, 0.5f, 2f)) < 0.001f, "Existing forward movement changed.");
                 }
                 CheckCamera(movement);
-                serialized.Update();
-                serialized.FindProperty("controlSourceLabel").stringValue = "TEST SOURCE";
-                serialized.ApplyModifiedPropertiesWithoutUndo();
+                simulation.SetControlSource(WheelchairControlSource.Python);
                 hud.RefreshDisplay();
-                Check(controlText.text == "CONTROL: TEST SOURCE", "CONTROL must use the single configurable label.");
+                Check(controlText.text == "CONTROL: PYTHON", "CONTROL must reflect Python source.");
+                simulation.SetControlSource(WheelchairControlSource.Keyboard);
+                hud.RefreshDisplay();
+                Check(controlText.text == "CONTROL: KEYBOARD", "CONTROL must reflect Keyboard source.");
                 serialized.FindProperty("movement").objectReferenceValue = null;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 hud.RefreshDisplay();

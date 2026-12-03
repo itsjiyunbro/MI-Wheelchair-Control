@@ -36,6 +36,8 @@ namespace EEGWheelchairSimulator.Editor
 
         public static void Begin()
         {
+            if (string.IsNullOrEmpty(SceneManager.GetActiveScene().path))
+                UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ConvergenceHallB1Setup.ScenePath);
             Begin(timeoutOnly: false);
         }
 
@@ -212,6 +214,10 @@ namespace EEGWheelchairSimulator.Editor
             }
             foreach (var item in SocketChecks(simulation, movement, hud, camera, initialPosition, initialRotation)) yield return item;
             foreach (var item in PredictionChecks(simulation, movement, hud)) yield return item;
+            if (keyboard != null && keyboard.added) InputSystem.RemoveDevice(keyboard);
+            keyboard = null;
+            if (mouse != null && mouse.added) InputSystem.RemoveDevice(mouse);
+            mouse = null;
             Check(runtimeError == null, "Runtime Console error: " + runtimeError);
         }
 
@@ -220,6 +226,13 @@ namespace EEGWheelchairSimulator.Editor
         {
             var receiver = movement.GetComponent<PythonWheelchairReceiver>();
             Check(receiver != null && !receiver.IsListening, "Keyboard mode must not start TCP listener.");
+            var receiverData = new SerializedObject(receiver);
+            var timeoutProperty = receiverData.FindProperty("commandTimeoutSeconds");
+            float originalTimeout = timeoutProperty.floatValue;
+            // Heavy multi-floor batch frames can exceed 2 s during single-command socket checks;
+            // command timeout behaviour is verified explicitly in CommandTimeoutChecks / BeginCommandTimeout.
+            timeoutProperty.floatValue = Mathf.Max(originalTimeout, 15f);
+            receiverData.ApplyModifiedPropertiesWithoutUndo();
             simulation.ResetSimulation();
             simulation.SetControlSource(WheelchairControlSource.Python);
             foreach (var item in WaitFor(() => receiver.IsListening, "Listener did not start")) yield return item;
@@ -337,6 +350,9 @@ namespace EEGWheelchairSimulator.Editor
             simulation.ResetSimulation();
             simulation.SetControlSource(WheelchairControlSource.Python);
             foreach (var item in WaitFor(() => receiver.IsListening, "Listener could not restart on same port")) yield return item;
+            receiverData.Update();
+            timeoutProperty.floatValue = originalTimeout;
+            receiverData.ApplyModifiedPropertiesWithoutUndo();
             Debug.Log("STEP07_SOCKET_OK: actual Python sender; metadata; four commands; source/STOP/RESET gates; stale-command invalidation; disconnect/reconnect; split/combined/invalid/oversized NDJSON; camera/HUD; listener restart.");
         }
 
@@ -566,8 +582,11 @@ namespace EEGWheelchairSimulator.Editor
             Check(telemetry.Any(line => line.StartsWith("motion,")), "Motion samples are missing from telemetry.");
             var hud = UnityEngine.Object.FindFirstObjectByType<WheelchairStatusUI>();
             hud.RefreshDisplay();
+            Canvas.ForceUpdateCanvases();
             var label = hud.transform.Find("StatusPanel/ConnectionText").GetComponent<Text>();
             Check(label.text.Contains("TIMEOUT STOP"), "Timeout state is missing from HUD.");
+            Check(label.preferredWidth <= label.rectTransform.rect.width && label.preferredHeight <= label.rectTransform.rect.height,
+                "Timeout connection HUD text does not fit.");
             var sourceButton = hud.transform.Find("StatusPanel/ControlText").GetComponent<Button>();
             Check(sourceButton != null, "Built-player control source button is missing.");
             sourceButton.onClick.Invoke();

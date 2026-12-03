@@ -1,8 +1,8 @@
-# Unity - 컨버전스홀 B1·1F 휠체어 시뮬레이터
+# Unity - 컨버전스홀 B1·1F·2F·3F 휠체어 시뮬레이터
 
-`unity`의 B1·1F 구현을 바탕으로 EEG 연동을 추가한 `unity-eeg-inference-demo` 작업 브랜치입니다.
+`unity` 최종 브랜치입니다. B1·1F·2F·3F 4개 층 컨버전스홀 환경과 저장 EEG 추론 재생·텔레메트리 기능을 통합했습니다.
 
-컨버전스홀 지하 1층과 1층을 안내도와 현장 사진 기준으로 구현했습니다. 두 층은 동·서 엘리베이터와 계단실로 이어집니다. 키보드와 Python 테스트 송신기를 지원하며, 학습된 모델의 저장 EEG 예측을 TCP로 받아 회전·정지를 재생할 수 있습니다.
+컨버전스홀 지하 1층부터 지상 3층까지 안내도와 현장 사진 기준으로 구현했습니다. 네 층은 동·서 엘리베이터와 계단실로 이어집니다. 키보드와 Python 테스트 송신기를 지원하며, 학습된 모델의 저장 EEG 예측을 TCP로 받아 회전·정지를 재생할 수 있습니다.
 
 ![B112 강의실](images/convergence-b112.png)
 ![라운지](images/convergence-lounge.png)
@@ -10,7 +10,7 @@
 ## 처음 실행하기
 
 ```powershell
-git clone --branch unity-eeg-inference-demo --single-branch https://github.com/itsjiyunbro/MI-Wheelchair-Control.git
+git clone --branch unity --single-branch https://github.com/itsjiyunbro/MI-Wheelchair-Control.git
 ```
 
 1. Windows에서는 `C:\Projects`처럼 짧은 경로에 복제하세요. 경로가 길면 Unity 패키지 임포트가 실패할 수 있습니다. Unity Hub에서 **Unity 6000.3.24f1**을 준비합니다.
@@ -18,7 +18,7 @@ git clone --branch unity-eeg-inference-demo --single-branch https://github.com/i
 3. 최초 패키지 복원과 에셋 임포트가 완료될 때까지 기다립니다.
 4. `Assets/Scenes/ConvergenceHallB1Scene.unity`를 엽니다.
 5. Control Source를 **Keyboard**로 설정하고 Play, **START** 순서로 시작합니다. 기본 시작 위치는 지하 1층입니다.
-6. 휠체어로 층을 이동하려면 엘리베이터에 탑승해 **B1 / 1F**를 선택합니다. 자유 시점에서 계단을 따라 이동하거나 **PgUp / PgDn**으로 층을 바로 확인할 수 있습니다. [1층과 엘리베이터 안내](EEGWheelchairSimulator/Docs/FirstFloorAndElevators.md)를 참고하세요.
+6. 휠체어로 층을 이동하려면 엘리베이터에 탑승해 **B1 / 1F / 2F / 3F**를 선택합니다. 자유 시점에서 계단을 따라 이동하거나 우상단 층 버튼·**PgUp / PgDn**으로 층을 바로 확인할 수 있습니다. [1층과 엘리베이터 안내](EEGWheelchairSimulator/Docs/FirstFloorAndElevators.md)와 [2층·3층 구현 및 검증 안내](EEGWheelchairSimulator/Docs/SecondAndThirdFloors.md)를 참고하세요.
 
 완성된 Scene과 Prefab이 포함돼 있으므로 환경 생성 메뉴를 다시 실행할 필요는 없습니다. `MainScene`, 실내 테스트 코스와 재활 코스도 함께 보존했습니다. 실행 파일은 포함하지 않습니다. 빌드할 때는 Build Profiles의 Scene List에 B1 장면을 등록하세요.
 
@@ -138,4 +138,4 @@ Assets와 `.meta`, Packages, ProjectSettings, Docs, Tools를 포함합니다. Li
   -convergencePreviewFolder '<화면 저장 폴더>' -logFile '<검증 로그 경로>'
 ```
 
-환경은 사진과 안내도에 따른 추정 비율을 포함하며 정밀 실측 모델은 아닙니다. B1·1F와 두 층의 이동, 저장 EEG 모델 추론·명령 재생을 포함합니다. 다른 층, 파티션 펼침, 전광판·스크린 콘텐츠 재생, 실제 건강 측정, 실시간 EEG 장치 연결은 추가 구현 범위입니다. 모델 연동 성공은 모델의 분류 성능이나 실제 휠체어 운용 성능 검증을 의미하지 않습니다.
+환경은 사진과 안내도에 따른 추정 비율을 포함하며 정밀 실측 모델은 아닙니다. B1·1F·2F·3F와 네 층 간 이동(승강기·계단·바로가기), 저장 EEG 모델 추론·명령 재생·텔레메트리를 포함합니다. 파티션 펼침, 전광판·스크린 콘텐츠 재생, 실제 건강 측정, 실시간 EEG 장치 연결은 추가 구현 범위입니다. 모델 연동 성공은 모델의 분류 성능이나 실제 휠체어 운용 성능 검증을 의미하지 않습니다.
