@@ -32,14 +32,40 @@ def load_model(name, checkpoint=None):
 
 
 @torch.inference_mode()
-def predict(model, windows, threshold=0.90):
+def predict_scores(model, windows):
     for batch in np.array_split(windows, (len(windows) + 63) // 64):
         inputs = torch.tensor(batch, dtype=torch.float32)
         probabilities = model(inputs.unsqueeze(1)).softmax(dim=1)
         scores, classes = probabilities.max(dim=1)
+        if not torch.isfinite(scores).all():
+            raise ValueError("The model returned non-finite confidence scores.")
         for score, index in zip(scores.tolist(), classes.tolist()):
-            label = LABELS[index] if score >= threshold else "Hold"
-            yield {"label": label, "confidence": score}
+            yield LABELS[index], score
+
+
+def command_label(label, confidence, threshold):
+    return label if confidence >= threshold else "Hold"
+
+
+def predict(model, windows, threshold=0.90):
+    for label, score in predict_scores(model, windows):
+        yield {"label": command_label(label, score, threshold), "confidence": score}
+
+
+def load_windows(path, standardized=False):
+    windows = np.load(path, allow_pickle=False)
+    if windows.shape == INPUT_SHAPE:
+        windows = windows[np.newaxis]
+    if windows.ndim != 3 or windows.shape[1:] != INPUT_SHAPE or len(windows) == 0:
+        raise ValueError(f"{path}: expected (9, 320) or (N, 9, 320) with N > 0")
+    if windows.dtype.kind not in "fiu" or not np.isfinite(windows).all():
+        raise ValueError(f"{path}: expected finite real EEG values")
+
+    if not standardized:
+        mean = np.load(SAMPLE / "train_channel_mean.npy", allow_pickle=False)
+        std = np.load(SAMPLE / "train_channel_std.npy", allow_pickle=False)
+        windows = (windows - mean) / std
+    return windows
 
 
 def main():
@@ -54,18 +80,10 @@ def main():
     if not 0.5 <= args.threshold <= 1.0:
         parser.error("--threshold must be between 0.5 and 1.0")
 
-    windows = np.load(args.input, allow_pickle=False)
-    if windows.shape == INPUT_SHAPE:
-        windows = windows[np.newaxis]
-    if windows.ndim != 3 or windows.shape[1:] != INPUT_SHAPE or len(windows) == 0:
-        parser.error("--input must have shape (9, 320) or (N, 9, 320) with N > 0")
-    if windows.dtype.kind not in "fiu" or not np.isfinite(windows).all():
-        parser.error("--input must contain finite real EEG values")
-
-    if not args.standardized:
-        mean = np.load(SAMPLE / "train_channel_mean.npy", allow_pickle=False)
-        std = np.load(SAMPLE / "train_channel_std.npy", allow_pickle=False)
-        windows = (windows - mean) / std
+    try:
+        windows = load_windows(args.input, args.standardized)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
 
     model = load_model(args.model, args.checkpoint)
     for result in predict(model, windows, args.threshold):
