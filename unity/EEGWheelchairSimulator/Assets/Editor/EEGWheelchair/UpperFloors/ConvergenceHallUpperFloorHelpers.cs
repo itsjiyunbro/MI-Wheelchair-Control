@@ -637,17 +637,17 @@ namespace EEGWheelchairSimulator.Editor
             Downlight(details, 6.4f, 63.7f);
 
             var stair = P.Group(details, "SouthStairwell");
-            stair.localPosition = At(3.96f, 60.20f);
+            stair.localPosition = At(3.90f, 60.20f);
             stair.localRotation = Quaternion.identity;
             var stairDoor = P.Group(stair, "StairDoor");
             Door(stairDoor, floorTag, "STAIR", "계단실", "Stair", 1.0f, addPlaque: true);
             ExitSign(stairDoor, new Vector3(0, 2.55f, -.035f));
 
-            float sh = UpperStoreyRise - (buildCeiling ? .10f : .04f);
-            Box(stair, "RightWall", new Vector3(-5.74f, sh / 2f, 2.04f), new Vector3(.12f, sh, 3.84f), white, true);
+            float sh = UpperStoreyRise - (buildCeiling ? .10f : .185f);
+            Box(stair, "RightWall", new Vector3(-5.74f, sh / 2f, 1.98f), new Vector3(.12f, sh, 3.96f), white, true);
             Box(stair, "BackWall", new Vector3(-2.50f, sh / 2f, 3.90f), new Vector3(6.60f, sh, .12f), white, true);
-            Box(stair, "HighEastWall", new Vector3(.74f, (H + sh) / 2f, 2.04f), new Vector3(.12f, sh - H, 3.84f), white, true);
-            Box(stair, "HighFrontWall", new Vector3(-2.19f, (H + sh) / 2f, .06f), new Vector3(5.98f, sh - H, .12f), white, true);
+            Box(stair, "HighEastWall", new Vector3(.74f, (H + sh) / 2f, 1.98f), new Vector3(.12f, sh - H, 3.96f), white, true);
+            Box(stair, "HighFrontWall", new Vector3(-2.50f, (H + sh) / 2f, .00f), new Vector3(6.60f, sh - H, .12f), white, true);
             if (buildCeiling) Box(stair, "StairwellCeiling", new Vector3(-2.50f, sh + .05f, 1.98f), new Vector3(6.60f, .1f, 3.84f), white);
         }
 
@@ -671,7 +671,7 @@ namespace EEGWheelchairSimulator.Editor
         public static void BuildNorthStairwellShell(Transform details, string floorTag, R r, bool withCeiling = true)
         {
             var g = P.Group(details, "NorthStairwell");
-            const float enclosure = 4.46f;
+            float enclosure = floorTag == "2F" ? UpperStoreyRise - .04f : 4.46f;
             Rect(g, "BackWall", new R(r.u0, r.v0, r.u1, r.v0 + .14f), enclosure / 2, enclosure, white, true);
             Rect(g, "LeftWall", new R(r.u0, r.v0, r.u0 + .14f, r.v1), enclosure / 2, enclosure, white, true);
             Rect(g, "RightWall", new R(r.u1 - .14f, r.v0, r.u1, r.v1), enclosure / 2, enclosure, white, true);
@@ -718,25 +718,54 @@ namespace EEGWheelchairSimulator.Editor
             Label(sign, "Title", labelText, new Vector3(0, -.018f, -.005f), new Vector2(.136f, .070f), Color.white, 42);
         }
 
-        public static void Add3FCableRailing(Transform details, string name, Vector3 a, Vector3 b)
+        public static void Add3FCableRailing(Transform details, string name, Vector3 a, Vector3 b, bool skipStartPost = false, float barOffsetStep = 1.55f, bool addCollider = true)
         {
             var rg = P.Group(details, name);
             Vector3 diff = b - a;
             float len = diff.magnitude;
             if (len < .02f) return;
-            rg.localPosition = (a + b) / 2f;
-            rg.localRotation = Quaternion.LookRotation(diff.normalized);
-            Box(rg, "FloorCurb", new Vector3(0, .022f, 0), new Vector3(.042f, .044f, len), black);
-            Box(rg, "TopRail", new Vector3(0, 1.02f, 0), new Vector3(.032f, .028f, len), black);
+            Vector3 mid = (a + b) / 2f;
+            rg.localPosition = mid;
+            rg.localRotation = Quaternion.identity;
+            bool sloped = Mathf.Abs(diff.y) > .02f;
+            var barRot = Quaternion.LookRotation(diff.normalized);
+            if (!sloped)
+            {
+                var curb = Box(rg, "FloorCurb", new Vector3(0, .022f, 0), new Vector3(.042f, .044f, len), black);
+                curb.localRotation = barRot;
+            }
+            var top = Box(rg, "TopRail", new Vector3(0, 1.02f, 0), new Vector3(.032f, .028f, len), black);
+            top.localRotation = barRot;
             foreach (float barY in new[] { .26f, .51f, .76f })
-                Box(rg, "Cable_" + barY, new Vector3(0, barY, 0), new Vector3(.011f, .011f, len), black);
-            int posts = Mathf.Max(1, Mathf.RoundToInt(len / 1.55f));
-            for (int k = 0; k <= posts; k++)
-                Box(rg, "Post_" + k, new Vector3(0, .52f, Mathf.Lerp(-len / 2f, len / 2f, k / (float)posts)), new Vector3(.026f, 1.02f, .026f), black);
-            var col = rg.gameObject.AddComponent<BoxCollider>();
-            col.center = new Vector3(0, .55f, 0);
-            col.size = new Vector3(.13f, 1.10f, len);
-            rg.gameObject.layer = obstacle;
+            {
+                var cable = Box(rg, "Cable_" + barY, new Vector3(0, barY, 0), new Vector3(.011f, .011f, len), black);
+                cable.localRotation = barRot;
+            }
+            int posts = Mathf.Max(1, Mathf.RoundToInt(len / barOffsetStep));
+            for (int k = skipStartPost ? 1 : 0; k <= posts; k++)
+                Box(rg, "Post_" + k, Vector3.Lerp(a, b, k / (float)posts) - mid + Vector3.up * .51f, new Vector3(.026f, 1.02f, .026f), black);
+            if (addCollider)
+            {
+                var col = rg.gameObject.AddComponent<BoxCollider>();
+                col.center = new Vector3(0, .55f, 0);
+                Vector3 horiz = new Vector3(diff.x, 0, diff.z);
+                if (!sloped && horiz.sqrMagnitude > .001f)
+                {
+                    rg.localRotation = Quaternion.LookRotation(horiz.normalized);
+                    var inv = Quaternion.Inverse(rg.localRotation);
+                    foreach (Transform ch in rg)
+                    {
+                        ch.localPosition = inv * ch.localPosition;
+                        ch.localRotation = inv * ch.localRotation;
+                    }
+                    col.size = new Vector3(.13f, 1.10f, len);
+                }
+                else
+                {
+                    col.size = new Vector3(Mathf.Abs(diff.x) + .13f, Mathf.Abs(diff.y) + 1.10f, Mathf.Abs(diff.z) + .13f);
+                }
+                rg.gameObject.layer = obstacle;
+            }
         }
 
         public static void AddStairRail(Transform parent, Vector3 start, Vector3 end)

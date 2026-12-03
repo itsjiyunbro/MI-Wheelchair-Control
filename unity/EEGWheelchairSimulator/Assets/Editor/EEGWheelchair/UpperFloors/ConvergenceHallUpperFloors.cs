@@ -258,15 +258,14 @@ namespace EEGWheelchairSimulator.Editor
             if (east)
             {
                 Surface("LowerApproach", new Vector3(0, -.094f, start / 2f), new Vector3(width, .18f, start));
-                Surface("UpperLanding", new Vector3(upperX, storeyRise - .097f, start / 2f), new Vector3(laneWidth, .18f, start));
-                Surface("UpperBridge", new Vector3(0, storeyRise - .099f, .16f), new Vector3(width, .18f, .32f));
+                Surface("UpperLanding", new Vector3(upperX, storeyRise - .091f, (.32f + start) / 2f), new Vector3(laneWidth, .18f, start - .32f));
+                Surface("UpperBridge", new Vector3(0, storeyRise - .091f, .16f), new Vector3(width, .18f, .32f));
             }
             else
             {
                 if (lowerFloor.name == "ConvergenceHall1F")
                     Surface("LowerApproach", new Vector3(0, -.094f, start / 2f), new Vector3(width, .18f, start));
-                Surface("UpperLanding", new Vector3(upperX, storeyRise - .097f, start / 2f), new Vector3(laneWidth, .18f, start));
-                Surface("UpperBridge", new Vector3(-.06f, storeyRise - .099f, start / 2f), new Vector3(3.48f, .18f, start));
+                Surface("UpperBridge", new Vector3(-.06f, storeyRise - .090f, start / 2f), new Vector3(3.48f, .18f, start));
             }
 
             foreach (int side in new[] { -1, 1 })
@@ -344,58 +343,64 @@ namespace EEGWheelchairSimulator.Editor
 
         static void BuildOpenSwitchback2F3F(GameObject second, GameObject third)
         {
-            // Open Switchback 2F <-> 3F in shaft u=-11.0..-6.5 (width 4.5m), v=49.0..54.0 (depth 5.0m), opening East (v=49.0) on 2F & West (u=-11.0, v=49.0..50.2) on 3F!
+            // Open Switchback 2F <-> 3F in shaft u=-11.0..-6.5 (width 4.50m centered at -8.75), v=49.0..54.0 (depth 5.0m)
             var g = P.Group(third.transform.Find("Details"), "Open2F3FStair");
-            g.position = second.transform.TransformPoint(Hlp.At(-8.83f, 49.0f));
+            g.position = second.transform.TransformPoint(Hlp.At(-8.75f, 49.0f));
             g.rotation = second.transform.rotation * Quaternion.Euler(0, -90f, 0);
 
-            const float width = 4.34f, depth = 5.00f, lowerStart = .35f, upperStart = 1.20f, landingDepth = 1.00f;
-            float mid = Hlp.UpperStoreyRise / 2f;
-            const int count = 12;
+            const float width = 4.50f, depth = 5.00f, lowerStart = .35f, upperStart = 1.20f, landingDepth = 1.00f;
+            float mid = 2.20f; // Raised turnaround height for real open headroom
+            const int lowerCount = 13, upperCount = 9;
             float turn = depth - landingDepth;
-            float lowerTread = (turn - lowerStart) / count;
-            float upperTread = (turn - upperStart) / count;
-            float rise = mid / count;
+            float lowerTread = (turn - lowerStart) / lowerCount;
+            float upperTread = (turn - upperStart) / upperCount;
+            float riseLower = mid / lowerCount;
+            float riseUpper = (Hlp.UpperStoreyRise - mid) / upperCount;
             float laneWidth = (width - .16f) / 2f;
             float lowerX = -(laneWidth + .16f) / 2f;
             float upperX = -lowerX;
 
-            void Surface(string n, Vector3 pos, Vector3 size)
+            void Surface(string n, Vector3 pos, Vector3 size, Material mat = null)
             {
-                var s = Hlp.Box(g, n, pos, size, Hlp.stone);
+                var s = Hlp.Box(g, n, pos, size, mat ?? Hlp.stone);
                 s.gameObject.AddComponent<BoxCollider>();
             }
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < lowerCount; i++)
             {
-                float lh = (i + 1) * rise;
+                float lh = (i + 1) * riseLower;
                 float lz = lowerStart + (i + .5f) * lowerTread;
-                // Task 8: Solid lower flight treads extending down to floor y=0 (no floating open sawtooth underneath!)
                 Surface("LowerTread" + i, new Vector3(lowerX, lh / 2f, lz), new Vector3(laneWidth, lh, lowerTread));
-                float uh = mid + (i + 1) * rise;
-                float uhEff = (i == count - 1) ? uh - .007f : uh;
+                // Stepped center spine strictly below LowerTread line (y = 0..lh) so handrails never merge with a tall wall
+                Hlp.Box(g, "OpenStairCenterDividerStep_" + i, new Vector3(0, lh / 2f, lz), new Vector3(.14f, lh, lowerTread + .005f), Hlp.white, true);
+            }
+            for (int i = 0; i < upperCount; i++)
+            {
+                float uh = mid + (i + 1) * riseUpper;
+                float uhEff = (i == upperCount - 1) ? uh - .007f : uh;
                 float uz = turn - (i + .5f) * upperTread;
-                Surface("ReturnTread" + i, new Vector3(upperX, uhEff - rise / 2f, uz), new Vector3(laneWidth, rise, upperTread));
+                Surface("ReturnTread" + i, new Vector3(upperX, uhEff - riseUpper / 2f, uz), new Vector3(laneWidth, riseUpper, upperTread));
             }
             Surface("MidLanding", new Vector3(0, mid / 2f, turn + landingDepth / 2f), new Vector3(width, mid, landingDepth));
-            var sb = new Vector3(upperX, mid - .15f, turn);
-            var st = new Vector3(upperX, Hlp.UpperStoreyRise - .15f, upperStart);
-            var slab = Hlp.Box(g, "ReturnSupport", (sb + st) / 2f, new Vector3(laneWidth, .14f, Vector3.Distance(sb, st)), Hlp.stone);
+            var sb = new Vector3(upperX, mid - .14f, turn);
+            var st = new Vector3(upperX, Hlp.UpperStoreyRise - .14f, upperStart);
+            var slab = Hlp.Box(g, "ReturnSupport", (sb + st) / 2f, new Vector3(laneWidth, .14f, Vector3.Distance(sb, st)), Hlp.white);
             slab.localRotation = Quaternion.LookRotation(st - sb);
             Surface("UpperLanding", new Vector3(upperX, Hlp.UpperStoreyRise - .102f, upperStart / 2f), new Vector3(laneWidth, .18f, upperStart));
             Surface("LowerApproach", new Vector3(lowerX, -.094f, lowerStart / 2f), new Vector3(laneWidth, .18f, lowerStart));
             Hlp.Box(g, "TopTactilePad", new Vector3(upperX, Hlp.UpperStoreyRise + .004f, upperStart - .19f), new Vector3(laneWidth, .008f, .34f), Hlp.yellow);
             Hlp.Box(g, "BottomTactilePad", new Vector3(lowerX, .004f, -.25f), new Vector3(laneWidth, .008f, .34f), Hlp.yellow);
 
-            // Tasks 4, 6 & 8: Enclose upperX return half behind white stairwell wall from 2F floor up to 3F slab so only lower flight rises from Lounge204 (half-height behind 2F ceiling soffit!)
-            float shaftH = Hlp.UpperStoreyRise - .08f;
+            // Tasks 2 & 3: Remove protruding left wall at floor level (CeilingApronSouth kept overhead only at y>=H); center spine stays below MidLanding & LowerTread
+            float shaftH = Hlp.UpperStoreyRise - .185f;
             float lowerCeilingH = Hlp.H; // 2.85m
-            Hlp.Box(g, "OpenStairWestEnclosure", new Vector3(width / 2f + .06f, shaftH / 2f, depth / 2f), new Vector3(.12f, shaftH, depth), Hlp.white, true);
-            Hlp.Box(g, "OpenStairReturnFrontMask", new Vector3(upperX, (shaftH - .10f) / 2f, .06f), new Vector3(laneWidth + .14f, shaftH - .10f, .12f), Hlp.white, true);
-            Hlp.Box(g, "OpenStairCenterDivider", new Vector3(0, shaftH / 2f, (lowerStart + turn) / 2f), new Vector3(.14f, shaftH, turn - lowerStart), Hlp.white, true);
-            Hlp.Box(g, "OpenStairMouthBulkhead", new Vector3(lowerX, (2.52f + shaftH) / 2f, 1.45f), new Vector3(laneWidth + .18f, shaftH - 2.52f, .14f), Hlp.white);
-            Hlp.Box(g, "CeilingApronSouth", new Vector3(-width / 2f - .10f, shaftH / 2f, depth / 2f), new Vector3(.16f, shaftH, depth), Hlp.white);
-            Hlp.Box(g, "CeilingApronWest",  new Vector3(0, (lowerCeilingH + shaftH) / 2f, depth + .06f), new Vector3(width + .24f, shaftH - lowerCeilingH, .12f), Hlp.white);
+            Hlp.Box(g, "OpenStairWestApron", new Vector3(width / 2f + .06f, (mid + shaftH) / 2f, (turn - 1.2f + depth) / 2f), new Vector3(.12f, shaftH - mid, depth - (turn - 1.2f)), Hlp.white);
+            Hlp.Box(g, "MidLandingRearWall", new Vector3(upperX, (mid + .08f) / 2f, turn), new Vector3(laneWidth + .14f, mid + .08f, .14f), Hlp.white, true);
+            Hlp.Box(g, "MidLandingSideSeal", new Vector3(width / 2f + .06f, (mid + .08f) / 2f, (turn + depth) / 2f), new Vector3(.12f, mid + .08f, landingDepth), Hlp.white, true);
+            Hlp.Box(g, "OpenStairCenterSpineLanding", new Vector3(0, mid / 2f, (turn + depth) / 2f), new Vector3(.14f, mid, landingDepth), Hlp.white, true);
+            Hlp.Box(g, "OpenStairMouthBulkhead", new Vector3(lowerX, (lowerCeilingH + shaftH) / 2f, 1.55f), new Vector3(laneWidth + .18f, shaftH - lowerCeilingH, .14f), Hlp.white);
+            Hlp.Box(g, "CeilingApronSouth", new Vector3(-width / 2f - .06f, (lowerCeilingH + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - lowerCeilingH, depth), Hlp.white);
+            Hlp.Box(g, "CeilingApronWest",  new Vector3(0, (lowerCeilingH + shaftH) / 2f, depth + .06f), new Vector3(width, shaftH - lowerCeilingH, .12f), Hlp.white);
             foreach (var (bn, bPos, bSz) in new[]
             {
                 ("WheelchairGuard2F", new Vector3(lowerX, .55f, .08f), new Vector3(laneWidth + .1f, 1.10f, .12f)),
@@ -406,14 +411,17 @@ namespace EEGWheelchairSimulator.Editor
                 blk.GetComponent<Renderer>().enabled = false;
             }
 
-            // Lower flight keeps standing post rails inside 2F shaft; upper flight uses sloped grab rails flush below 3F cable railing so no bare posts jut into 3F cutout
-            Hlp.AddStairRail(g, new Vector3(lowerX - laneWidth / 2f + .05f, 0, lowerStart), new Vector3(lowerX - laneWidth / 2f + .05f, mid, turn));
-            Hlp.AddStairRail(g, new Vector3(lowerX + laneWidth / 2f - .05f, 0, lowerStart), new Vector3(lowerX + laneWidth / 2f - .05f, mid, turn));
-            foreach (float rx in new[] { upperX - laneWidth / 2f + .05f, upperX + laneWidth / 2f - .05f })
-                P.Tube(g, "UpperWallHandrail", new Vector3(rx, mid + .85f, turn), new Vector3(rx, Hlp.UpperStoreyRise - .18f, upperStart), .032f, Hlp.black);
-            Hlp.AddStairRail(g, new Vector3(-width / 2f + .05f, mid, depth - .06f), new Vector3(width / 2f - .05f, mid, depth - .06f));
-            Hlp.AddStairRail(g, new Vector3(lowerX - laneWidth / 2f + .05f, mid, turn), new Vector3(lowerX - laneWidth / 2f + .05f, mid, depth - .06f));
-            Hlp.AddStairRail(g, new Vector3(upperX + laneWidth / 2f - .05f, mid, turn), new Vector3(upperX + laneWidth / 2f - .05f, mid, depth - .06f));
+            // Continuous 3-bar cable stair railings connecting OpenStairRailInner & OpenStairRailU0 down through ReturnTread, MidLanding & LowerTread
+            float outerWestX = width / 2f; // +2.25f == u=-11.00 (matches OpenStairRailU0)
+            float outerEastX = -width / 2f + .05f;
+            float backRailZ = depth - .06f;
+            Hlp.Add3FCableRailing(g, "ReturnCenterRail",    new Vector3(0f, Hlp.UpperStoreyRise, upperStart), new Vector3(0f, mid, turn), skipStartPost: true, barOffsetStep: 1.35f, addCollider: false);
+            Hlp.Add3FCableRailing(g, "ReturnOuterWestRail", new Vector3(outerWestX, Hlp.UpperStoreyRise, upperStart), new Vector3(outerWestX, mid, turn), skipStartPost: true, barOffsetStep: 1.35f, addCollider: false);
+            Hlp.Add3FCableRailing(g, "MidLandingWestRail",  new Vector3(outerWestX, mid, turn), new Vector3(outerWestX, mid, backRailZ), skipStartPost: true, addCollider: false);
+            Hlp.Add3FCableRailing(g, "MidLandingBackRail",  new Vector3(outerWestX, mid, backRailZ), new Vector3(outerEastX, mid, backRailZ), skipStartPost: true, addCollider: false);
+            Hlp.Add3FCableRailing(g, "MidLandingEastRail",  new Vector3(outerEastX, mid, backRailZ), new Vector3(outerEastX, mid, turn), skipStartPost: true, addCollider: false);
+            Hlp.Add3FCableRailing(g, "LowerOuterEastRail",  new Vector3(outerEastX, 0f, lowerStart), new Vector3(outerEastX, mid, turn), addCollider: false);
+            Hlp.Add3FCableRailing(g, "LowerCenterRail",     new Vector3(0f, 0f, lowerStart), new Vector3(0f, mid, turn), addCollider: false);
 
             var path = new[]
             {

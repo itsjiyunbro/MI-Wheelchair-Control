@@ -62,14 +62,14 @@ namespace EEGWheelchairSimulator.Editor
             {
                 new Hlp.R(  3.6f, 29.0f,  14.8f, 34.616f), // UpperBluebell open to 1F/2F slats
                 new Hlp.R(  8.5f, 34.8f,  22.0f, 49.5f),   // Void2F open atrium
-                new Hlp.R( -6.0f, 24.5f,  -1.0f, 26.5f),   // East service stair opening up to 3F
+                new Hlp.R( -6.0f, 24.5f,  -1.0f, 27.15f),  // East service stair opening up to 3F (widened 1:1)
                 new Hlp.R(-11.0f, 49.0f,  -6.5f, 54.0f),   // Open2F3FStair opening up to 3F
                 new Hlp.R( 13.0f, 18.4f,  17.0f, 25.5f),   // East stairwell continuous shaft
                 new Hlp.R(  0.0f, 59.4f,   3.6f, 66.0f),   // West stairwell continuous shaft
             };
 
             var uBreaks = new[] { -28f, -27.5f, -24.5f, -19.5f, -15.5f, -14.5f, -13.5f, -11f, -10.5f, -8.4f, -6.5f, -6f, -1f, 0f, 1.6f, 2f, 3.6f, 7f, 8.16f, 8.4f, 8.45f, 8.5f, 13f, 13.5f, 14.8f, 15.5f, 17f, 18.5f, 21.5f, 22f };
-            var vBreaks = new[] { 4.5f, 13.5f, 16.5f, 17f, 18.4f, 21f, 23.5f, 24.5f, 25.5f, 26.5f, 29f, 34f, 34.616f, 34.8f, 35f, 40f, 40.5f, 42.5f, 44.5f, 49f, 49.5f, 50f, 52.5f, 53f, 54f, 54.5f, 54.8f, 55f, 56f, 57f, 57.5f, 59f, 59.4f, 66f };
+            var vBreaks = new[] { 4.5f, 13.5f, 16.5f, 17f, 18.4f, 21f, 23.5f, 24.5f, 25.5f, 27.15f, 29f, 34f, 34.616f, 34.8f, 35f, 40f, 40.5f, 42.5f, 44.5f, 49f, 49.5f, 50f, 52.5f, 53f, 54f, 54.5f, 54.8f, 55f, 56f, 57f, 57.5f, 59f, 59.4f, 66f };
             var floors = P.Group(root, "Floors");
 
             for (int i = 0; i < uBreaks.Length - 1; i++)
@@ -96,11 +96,9 @@ namespace EEGWheelchairSimulator.Editor
             var whiteCeilings = new[]
             {
                 new Hlp.R(-24.5f, 57.0f, -11.0f, 59.0f), // West Grad/Utility corridor ending flush at 208 (u=-24.5) & 205 (u=-11.0)
-                new Hlp.R(-15.5f, 50.5f, -11.0f, 57.0f), // E-W cross-passage north of OpenStair/205
-                new Hlp.R( -8.83f, 49.0f, -6.5f, 50.6f), // Task 4: 2F soffit ceiling over front half of Open2F3FStair lower lane
-                new Hlp.R(-11.0f, 54.0f,  -6.5f, 54.0f), // zero-span noop placeholder removed
+                new Hlp.R(-15.5f, 49.0f, -11.0f, 57.0f), // Continuous passage West of OpenStair (closes v=49..50.5 gap)
                 new Hlp.R(-15.5f, 44.5f,  -6.5f, 49.0f), // Lounge204 north courtyard hall
-                new Hlp.R(-14.7f, 40.5f,  -6.0f, 44.5f), // Continuous courtyard corridor past 204 straight to protruding CourtyardGlassExit (-14.7)
+                new Hlp.R(-13.5f, 40.5f,  -6.0f, 44.5f), // Continuous courtyard corridor past 204 straight to protruding CourtyardGlassExit (-13.5)
                 new Hlp.R( -6.5f, 40.5f,  -1.0f, 44.5f), // Widened courtyard corridor west of 209 (v=40.5..44.5)
                 new Hlp.R( -1.0f, 13.5f,   2.0f, 35.0f), // East gallery corridor (210/WC-E/209 vs 212..214)
                 new Hlp.R(  0.0f, 35.0f,   4.0f, 59.4f), // Main E-W corridor north of 201 & WestStair
@@ -119,10 +117,24 @@ namespace EEGWheelchairSimulator.Editor
                     Hlp.Rect(roofs, "WhiteCorridorCeiling", r, Hlp.H + .05f, .10f, Hlp.white);
 
             // Stair/corridor edge walls & exterior perimeter closures
-            Hlp.Wall(architecture, "CourtyardNorthSolidWall", Hlp.At(-10.35f, 40.5f), 90, 8.7f, "2F"); // Task 3: continuous white right wall along 204 corridor (u=-14.7..-6.0)
-            Hlp.Wall(architecture, "CourtyardExitReturn", Hlp.At(-15.10f, 44.05f), 180, .80f, "2F");
+            Hlp.Wall(architecture, "CourtyardNorthSolidWall", Hlp.At(-9.75f, 40.5f), 90, 7.5f, "2F"); // continuous white right wall along 204 corridor (u=-13.5..-6.0)
+            // Task 2: 2 steel-framed frosted glass bays (NO white corner pillar) joining pulled-closer CourtyardGlassExit (u=-13.50) + white opaque backing behind all glass!
+            var cyRetGlass = Hlp.Face(architecture, "CourtyardExitReturnGlass", Hlp.At(-14.50f, 44.05f), -90);
+            foreach (var (gx0, gx1, idx) in new[] { (-1.00f, 0.00f, 0), (0.00f, 1.00f, 1) })
+            {
+                float gw = gx1 - gx0, gmid = (gx0 + gx1) / 2f;
+                Hlp.Box(cyRetGlass, "Pane_" + idx, new Vector3(gmid, Hlp.H / 2f, 0), new Vector3(gw - .04f, Hlp.H - .06f, .024f), Hlp.frostedGlass, true);
+                Hlp.Box(cyRetGlass, "Bot_" + idx, new Vector3(gmid, .03f, 0), new Vector3(gw, .06f, .06f), Hlp.black);
+                Hlp.Box(cyRetGlass, "Top_" + idx, new Vector3(gmid, Hlp.H - .03f, 0), new Vector3(gw, .06f, .06f), Hlp.black);
+            }
+            foreach (float mx in new[] { -1.00f, 0.00f, 1.00f })
+                Hlp.Box(cyRetGlass, "SteelMullion_" + mx, new Vector3(mx, Hlp.H / 2f, 0), new Vector3(.055f, Hlp.H, .065f), Hlp.black, true);
+            Hlp.Wall(architecture, "CourtyardGlassOpaqueBackU", Hlp.At(-13.66f, 42.275f), 180, 3.55f, "2F", solid: Hlp.white);
+            Hlp.Wall(architecture, "CourtyardGlassOpaqueBackV", Hlp.At(-14.50f, 43.91f), -90, 2.00f, "2F", solid: Hlp.white);
             Hlp.Wall(architecture, "MechVestibuleClose", Hlp.At(-15.5f, 37.25f), 180, 6.5f, "2F");
-            Hlp.Wall(architecture, "EastStairAlcoveBackWall", Hlp.At(-6.0f, 25.5f), 180, 2.0f, "2F");
+            Hlp.Box(architecture, "SoffitDrop204U0", Hlp.At(-6.5f, 46.75f, (Hlp.H + Hlp.UpperStoreyRise - .18f) / 2f), new Vector3(4.5f, Hlp.UpperStoreyRise - Hlp.H - .18f, .13f), Hlp.white);
+            Hlp.Box(architecture, "SoffitDropWCWV0", Hlp.At(-3.25f, 49.0f, (Hlp.H + Hlp.UpperStoreyRise - .18f) / 2f), new Vector3(.13f, Hlp.UpperStoreyRise - Hlp.H - .18f, 6.5f), Hlp.white);
+            Hlp.Wall(architecture, "EastStairAlcoveBackWall", Hlp.At(-6.0f, 25.825f), 180, 2.65f, "2F");
             Hlp.Wall(architecture, "SouthBluebellCap", Hlp.At(21.5f, 31.9f), 0, 5.8f, "2F");
             Hlp.Wall(architecture, "Void2FSouthExterior", Hlp.At(22.0f, 42.15f), 0, 14.7f, "2F");
             Hlp.Wall(architecture, "Void2FSouthWestStep", Hlp.At(20.25f, 49.5f), 90, 3.5f, "2F");
@@ -141,33 +153,35 @@ namespace EEGWheelchairSimulator.Editor
                 Hlp.Box(architecture, "UpperSlabSW202", Hlp.At(18.5f, 52.0f, bandY), new Vector3(5.0f, bandH, .14f), Hlp.white);
                 Hlp.Box(architecture, "UpperSlabSW203Win", Hlp.At(18.5f, 56.0f, bandY), new Vector3(3.0f, bandH, .14f), Hlp.white);
                 Hlp.Box(architecture, "UpperSlabCourtyardWin", Hlp.At(-15.5f, 47.28f, bandY), new Vector3(6.45f, bandH, .14f), Hlp.white);
-                Hlp.Box(architecture, "UpperSlabCourtyardExit", Hlp.At(-14.7f, 42.3f, bandY), new Vector3(3.5f, bandH, .14f), Hlp.white);
-                Hlp.Box(architecture, "UpperSlabCourtyardRet", Hlp.At(-15.1f, 44.05f, bandY), new Vector3(.14f, bandH, .80f), Hlp.white);
+                Hlp.Box(architecture, "UpperSlabCourtyardExit", Hlp.At(-13.50f, 42.3f, bandY), new Vector3(3.5f, bandH, .14f), Hlp.white);
+                Hlp.Box(architecture, "UpperSlabCourtyardRet", Hlp.At(-14.50f, 44.05f, bandY), new Vector3(.14f, bandH, 2.00f), Hlp.white);
             }
 
-            // East service stair alcove between WC-E-W and 209 (v=24.5..26.5) rising openly up to 3F opening
+            // East service stair alcove widened to 2.65m (v=24.50..27.15) to match 1:1 with 3F East corridor
             var svc = P.Group(details, "EastServiceStairAlcove");
-            const int svcSteps = 18;
-            const float svcStart = -1.15f, svcRun = 4.85f;
-            float svcTread = svcRun / svcSteps, svcRise = Hlp.UpperStoreyRise / svcSteps;
+            const int svcSteps = 17;
+            const float svcStart = -1.15f, svcRun = 4.85f, svcCenterV = 25.825f, svcStepW = 2.55f;
+            float svcTread = svcRun / svcSteps, svcRise = Hlp.UpperStoreyRise / (svcSteps + 1);
             for (int st = 0; st < svcSteps; st++)
             {
                 float hTop = (st + 1) * svcRise;
                 float uAt = svcStart - (st + .5f) * svcTread;
-                Hlp.Box(svc, "Step_" + st, Hlp.At(uAt, 25.5f, hTop - svcRise / 2f), new Vector3(1.94f, svcRise, svcTread), Hlp.stone, true);
-                Hlp.Box(svc, "Nosing_" + st, Hlp.At(uAt + svcTread / 2f - .012f, 25.5f, hTop + .003f), new Vector3(1.94f, .006f, .024f), Hlp.silver);
+                Hlp.Box(svc, "Step_" + st, Hlp.At(uAt, svcCenterV, hTop - svcRise / 2f), new Vector3(svcStepW, svcRise, svcTread), Hlp.stone, true);
+                Hlp.Box(svc, "Nosing_" + st, Hlp.At(uAt + svcTread / 2f - .012f, svcCenterV, hTop + .003f), new Vector3(svcStepW, .006f, .024f), Hlp.silver);
             }
-            var svcSb = Hlp.At(svcStart, 25.5f, 0f);
-            var svcSt = Hlp.At(svcStart - svcRun, 25.5f, Hlp.UpperStoreyRise - .14f);
-            var svcSlope = Hlp.Box(svc, "SlopeSupport", (svcSb + svcSt) / 2f, new Vector3(1.94f, .14f, Vector3.Distance(svcSb, svcSt)), Hlp.stone);
+            var svcSb = Hlp.At(svcStart - .12f, svcCenterV, .07f);
+            var svcSt = Hlp.At(svcStart - svcRun, svcCenterV, Hlp.UpperStoreyRise - svcRise - .06f);
+            var svcSlope = Hlp.Box(svc, "SlopeSupport", (svcSb + svcSt) / 2f, new Vector3(svcStepW, .12f, Vector3.Distance(svcSb, svcSt)), Hlp.stone);
             svcSlope.localRotation = Quaternion.LookRotation(svcSt - svcSb);
-            Hlp.Box(svc, "ApproachFloor", Hlp.At(svcStart + .15f, 25.5f, -.04f), new Vector3(1.94f, .08f, .30f), Hlp.stone, true);
-            Hlp.Box(svc, "TopThresholdSlab", Hlp.At(-5.96f, 25.5f, Hlp.UpperStoreyRise - .06f), new Vector3(1.94f, .12f, .18f), Hlp.stone, true);
-            // Left side (v=24.46, against 323-N 4-bay glass wall on 3F) uses a sleek wall-mounted grab handrail instead of freestanding posts jutting above 3F glass
-            P.Tube(svc, "LeftWallHandrail", Hlp.At(svcStart, 24.54f, .86f), Hlp.At(svcStart - svcRun, 24.54f, Hlp.UpperStoreyRise + .86f), .030f, Hlp.black);
-            P.Tube(svc, "LeftWallTopReturn", Hlp.At(-6.0f, 24.54f, Hlp.UpperStoreyRise + .86f), Hlp.At(-6.65f, 24.54f, Hlp.UpperStoreyRise + .86f), .030f, Hlp.black);
-            Hlp.AddStairRail(svc, Hlp.At(svcStart, 26.36f, 0f), Hlp.At(svcStart - svcRun, 26.36f, Hlp.UpperStoreyRise));
-            Hlp.StairMouthGuard(details, "EastServiceStairMouthGuard", Hlp.At(-1.0f, 25.5f), 180f, 2.0f);
+            Hlp.Box(svc, "TopThresholdSlab", Hlp.At(-5.96f, svcCenterV, Hlp.UpperStoreyRise - .06f), new Vector3(svcStepW, .12f, .18f), Hlp.stone, true);
+            foreach (var (sidePrefix, wallV, railV) in new[] { ("Left", 24.46f, 24.56f), ("Right", 27.19f, 27.09f) })
+            {
+                P.Tube(svc, sidePrefix + "WallHandrail", Hlp.At(svcStart - .15f, railV, .86f), Hlp.At(svcStart - svcRun, railV, Hlp.UpperStoreyRise + .86f), .030f, Hlp.black);
+                P.Tube(svc, sidePrefix + "BottomReturn", Hlp.At(svcStart - .15f, railV, .86f), Hlp.At(svcStart - .15f, wallV, .86f), .030f, Hlp.black);
+                P.Tube(svc, sidePrefix + "TopReturn", Hlp.At(-6.0f, railV, Hlp.UpperStoreyRise + .86f), Hlp.At(-6.65f, railV, Hlp.UpperStoreyRise + .86f), .030f, Hlp.black);
+                P.Tube(svc, sidePrefix + "TopWallEnd", Hlp.At(-6.65f, railV, Hlp.UpperStoreyRise + .86f), Hlp.At(-6.65f, wallV, Hlp.UpperStoreyRise + .86f), .030f, Hlp.black);
+            }
+            Hlp.StairMouthGuard(details, "EastServiceStairMouthGuard", Hlp.At(-1.0f, svcCenterV), 180f, 2.65f);
 
             // Leave UpperBluebell top (u=3.6) visibly open like real stairs; replace East full wall with a half-height parapet wall (1.10m).
             Hlp.StairMouthGuard(details, "UpperBluebell2FMouthGuard", Hlp.At(3.6f, 31.808f), 180f, 5.616f);
@@ -217,8 +231,8 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "210", new Hlp.R(-6.0f, 13.5f, -1.0f, 17.5f), "u1", "관리실", "Management Office", locked: true);
             Hlp.Room(architecture, roofs, "2F", "WC-E-M", new Hlp.R(-6.0f, 17.5f, -1.0f, 21.0f), "u1", "남자 화장실", "Men");
             Hlp.Room(architecture, roofs, "2F", "WC-E-W", new Hlp.R(-6.0f, 21.0f, -1.0f, 24.5f), "u1", "여자 화장실", "Women");
-            var r209 = Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "209", new Hlp.R(-6.0f, 26.5f, -1.0f, 40.5f), "u1", "커리어플래닝룸", "Career Planning Room", glaze: true, tableCount: 3, doorOffset: -3.0f);
-            // Solid white plaster backing behind LeftDirectoryBoard & Mascots (v=26.5..29.2; yaw=0 has +X=-v)
+            var r209 = Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "209", new Hlp.R(-6.0f, 27.15f, -1.0f, 40.5f), "u1", "커리어플래닝룸", "Career Planning Room", glaze: true, tableCount: 3, doorOffset: -3.0f);
+            // Solid white plaster backing behind LeftDirectoryBoard & Mascots (v=27.15..29.50; yaw=0 has +X=-v)
             var old209U1 = r209.Find("U1");
             if (old209U1) Object.DestroyImmediate(old209U1.gameObject);
             var u1_209 = Hlp.Face(r209, "U1", Hlp.At(-1.0f, 33.5f), 0);
@@ -226,18 +240,16 @@ namespace EEGWheelchairSimulator.Editor
             var d209 = P.Group(u1_209, "Door_209");
             d209.localPosition = new Vector3(3.0f, 0, 0);
             Hlp.Door(d209, "2F", "209", "커리어플래닝룸", "Career Planning Room", 1.0f, false, glazedWall: true, addPlaque: true);
-            Hlp.Panel(u1_209, "MidGlass", 3.55f, 4.3f, glazed: true);
-            Hlp.Panel(u1_209, "RightSolid", 4.3f, 7.0f, glazed: false);
+            Hlp.Panel(u1_209, "MidGlass", 3.55f, 4.00f, glazed: true);
+            Hlp.Panel(u1_209, "RightSolid", 4.00f, 6.35f, glazed: false);
 
             // North Mechanical Block behind continuous CourtyardNorthSolidWall (v=40.5, no door or side corridor on v=40.5 per Task 3 & photo _24)
             Hlp.UtilityOrServerRoom(architecture, roofs, "2F", "소화용수", new Hlp.R(-13.5f, 35.0f, -6.0f, 40.5f), "", "소화용수", "Fire Water Tank", racks: false, locked: true);
             Hlp.UtilityOrServerRoom(architecture, roofs, "2F", "물탱크실", new Hlp.R(-27.5f, 34.0f, -15.5f, 40.0f), "", "물탱크실", "Water Tank Room", racks: false, locked: true);
             Hlp.UtilityOrServerRoom(architecture, roofs, "2F", "기계실", new Hlp.R(-27.5f, 40.0f, -15.5f, 44.5f), "", "기계실", "Mechanical Room", racks: false, locked: true);
 
-            // West Spine & Task 7 (206..208 / 전기실..MDF corridor: 4 doors total, closed at 208 dead-end with NO NW exit!)
-            Hlp.UtilityOrServerRoom(architecture, roofs, "2F", "MDF실", new Hlp.R(-28.0f, 59.0f, -24.5f, 66.0f), "", "MDF실", "Main Distribution Frame Room", racks: true, locked: true);
-            Hlp.UtilityOrServerRoom(architecture, roofs, "2F", "방재실", new Hlp.R(-24.5f, 59.0f, -20.0f, 66.0f), "", "방재실", "Disaster Control Room", racks: true, locked: true);
-            Hlp.UtilityOrServerRoom(architecture, roofs, "2F", "전기실", new Hlp.R(-20.0f, 59.0f, -6.5f, 66.0f), "v0", "전기실", "Electrical Room", racks: true, doorOffset: 5.5f, locked: true);
+            // Task 5: No interior utility rooms needed on 206..208 north side; place 전기실 door at opposite West dead-end next to 208 (-23.50)
+            Hlp.Wall(architecture, "WestServiceCorridorWall", Hlp.At(-17.75f, 59.0f), -90, 13.5f, "2F", "전기실", "전기실", "Electrical Room", doorOffset: 5.75f, locked: true);
             var r203_1 = Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "203-1", new Hlp.R(-6.5f, 56.05f, 0.0f, 66.0f), "u1", "의료AI프로젝트실", "Healthcare AI Project Room", tableCount: 1, doorOffset: 3.2f);
             Hlp.Box(architecture, "SeamWC_203_1", Hlp.At(-.065f, 56.00f, Hlp.H / 2f), new Vector3(.18f, Hlp.H, .14f), Hlp.white, true);
             var leaf203_1 = r203_1.Find("U1/Door_203-1/Leaf0");
@@ -247,12 +259,11 @@ namespace EEGWheelchairSimulator.Editor
                 Hlp.Box(leaf203_1, "VisionGlass", new Vector3(.27f, 1.46f, 0), new Vector3(.15f, 1.24f, .062f), Hlp.frostedGlass);
             }
 
-            // Graduate Admin / Center / Document archive (Tasks 6 & 7: 205 expands flush to v=59.0 with U0 door; 208 closes West dead-end with U1 door)
+            // Task 4: Room 205 (문서보존실) without EXIT sign and Door_205 pushed closer to the v=59.0 corner
             Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "208", new Hlp.R(-28.0f, 52.5f, -24.5f, 59.0f), "u1", "대학원 행정팀", "Graduate School Admin", doorOffset: -2.2f, locked: true);
             Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "207", new Hlp.R(-24.5f, 51.5f, -19.5f, 57.0f), "v1", "대학원 부원장실", "Graduate Assoc. Dean", doorOffset: -1.3f, locked: true);
             Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "206", new Hlp.R(-19.5f, 50.5f, -15.5f, 57.0f), "v1", "미래혁신지원센터", "MIRAE Innovation Center", doorOffset: 1.1f, locked: true);
-            var r205 = Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "205", new Hlp.R(-11.0f, 54.0f, -6.5f, 59.0f), "u0", "문서보존실", "Graduate Document Room", locked: true);
-            Hlp.ExitSign(r205.Find("U0/Door_205") ?? r205, new Vector3(-.82f, 2.38f, -.035f));
+            Hlp.ProjectOrOfficeRoom(architecture, roofs, "2F", "205", new Hlp.R(-11.0f, 54.0f, -6.5f, 59.0f), "u0", "문서보존실", "Graduate Document Room", doorOffset: 1.55f, locked: true);
 
             // Restrooms & Seminar 204 inline along u=-6.5..0; Task 2: 204 V0 = 1 solid side bay + door + 4 central glass bays + 1 solid side bay!
             Hlp.Room(architecture, roofs, "2F", "WC-W-W", new Hlp.R(-6.5f, 49.0f, 0.0f, 52.5f), "u1", "여자 화장실", "Women");
@@ -294,8 +305,22 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.BuildNorthStairwellShell(details, "2F", new Hlp.R(13, 18.4f, 17, 25.5f), withCeiling: false);
             Hlp.CopySouthElevatorAndStairwell(basement, architecture, details, "2F", "2", buildCeiling: false);
 
-            // Tasks 3 & 5: Protruding small CourtyardGlassExit (u=-14.70, v=42.30, 0.85m sidelights + 1.80m double glass door) at corridor end + Black-framed Courtyard Window (u=-15.50, v=44.05..50.50)
-            Hlp.LockedExitFacade(architecture, "CourtyardGlassExit", Hlp.At(-14.70f, 42.30f), 180, 3.50f, "2F", "중정 비상구");
+            // Task 4: Pulled-closer CourtyardGlassExit (u=-13.50, v=42.30) with full-height opaque frosted side glass (no top/bottom clear bands)
+            Hlp.LockedExitFacade(architecture, "CourtyardGlassExit", Hlp.At(-13.50f, 42.30f), 180, 3.50f, "2F", "중정 비상구");
+            var cyExitTf = architecture.Find("CourtyardGlassExit");
+            foreach (string sideName in new[] { "Left", "Right" })
+            {
+                var sideObj = cyExitTf.Find(sideName);
+                if (sideObj) Object.DestroyImmediate(sideObj.gameObject);
+            }
+            foreach (var (sx0, sx1, sidx) in new[] { (-1.75f, -0.90f, 0), (0.90f, 1.75f, 1) })
+            {
+                float sw = sx1 - sx0, smid = (sx0 + sx1) / 2f;
+                Hlp.Box(cyExitTf, "FullFrostedSide_" + sidx, new Vector3(smid, Hlp.H / 2f, .06f), new Vector3(sw - .04f, Hlp.H - .08f, .024f), Hlp.frostedGlass, true);
+                Hlp.Box(cyExitTf, "FullFrostedBot_" + sidx,  new Vector3(smid, .03f, .06f), new Vector3(sw, .06f, .06f), Hlp.black);
+                Hlp.Box(cyExitTf, "FullFrostedTop_" + sidx,  new Vector3(smid, Hlp.H - .03f, .06f), new Vector3(sw, .06f, .06f), Hlp.black);
+                Hlp.Box(cyExitTf, "FullFrostedStile_" + sidx, new Vector3(sidx == 0 ? sx0 : sx1, Hlp.H / 2f, .06f), new Vector3(.055f, Hlp.H, .065f), Hlp.black, true);
+            }
             var loungeWinWall = Hlp.Face(architecture, "LoungeWestWindowWall", Hlp.At(-15.50f, 47.275f), 180);
             Hlp.Panel(loungeWinWall, "SolidLeft", -3.225f, -1.70f, glazed: false);
             Hlp.Panel(loungeWinWall, "SolidRight", 1.70f, 3.225f, glazed: false);
@@ -327,8 +352,36 @@ namespace EEGWheelchairSimulator.Editor
                     new Hlp.R(-6.5f, 49.0f,  0.0f, 52.5f),
                 },
                 new[] { "U1", "U1", "U1", "U1" });
-            var wcEWStairWall = architecture.Find("RoomWC-E-W/V1/Wall");
-            if (wcEWStairWall) wcEWStairWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
+            foreach (var (facePath, shiftX) in new[]
+            {
+                ("RoomWC-E-W/V1", -.065f),
+                ("RoomWC-E-W/V0",  .065f),
+                ("RoomWC-E-M/V1", -.065f),
+                ("RoomWC-E-M/V0",  .065f),
+                ("Room210/V1",    -.065f),
+            })
+            {
+                var part = architecture.Find(facePath);
+                if (!part) continue;
+                foreach (string wpart in new[] { "Wall", "WallSkirting" })
+                {
+                    var tp = part.Find(wpart);
+                    if (!tp) continue;
+                    if (facePath == "RoomWC-E-W/V1" && wpart == "Wall") tp.GetComponent<Renderer>().sharedMaterial = Hlp.white;
+                    tp.localPosition = new Vector3(tp.localPosition.x + shiftX, tp.localPosition.y, tp.localPosition.z);
+                    tp.localScale = new Vector3(tp.localScale.x - .13f, tp.localScale.y, tp.localScale.z);
+                }
+            }
+            foreach (string wcName in new[] { "RoomWC-E-M", "RoomWC-E-W" })
+            {
+                var wc = architecture.Find(wcName);
+                if (!wc) continue;
+                foreach (string sub in new[] { "U1/Left", "U1/Right", "U1/RestroomReveal-1", "U1/RestroomReveal1", "U1/RestroomTransom", "U1/Door_WC-E-M/OpaqueTransom", "U1/Door_WC-E-W/OpaqueTransom", "U1/Wall" })
+                {
+                    var mr = wc.Find(sub)?.GetComponent<MeshRenderer>();
+                    if (mr) mr.sharedMaterial = Hlp.white;
+                }
+            }
             var wcWWStairWall = architecture.Find("RoomWC-W-W/U0/Wall");
             if (wcWWStairWall) wcWWStairWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
             var wcWMVestibuleWall = architecture.Find("RoomWC-W-M/V1/Wall");
@@ -532,15 +585,15 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.Box(aFrame, "BackLeaf", new Vector3(0, .54f, .09f), new Vector3(.56f, 1.04f, .03f), Hlp.black);
             Hlp.Box(aFrame, "PosterSheet", new Vector3(0, .56f, -.108f), new Vector3(.48f, .86f, .006f), whiteMat);
 
-            // Left wall (u=-0.92, v=27.65): Convergence Hall directory board & 4 Yonsei eagle mascot standees
-            var dirBoard = Hlp.Face(lobby211, "LeftDirectoryBoard", Hlp.At(-0.92f, 27.65f, 0f), 0);
+            // Left wall (u=-0.92, v=28.32): Convergence Hall directory board & 4 Yonsei eagle mascot standees
+            var dirBoard = Hlp.Face(lobby211, "LeftDirectoryBoard", Hlp.At(-0.92f, 28.32f, 0f), 0);
             Hlp.Box(dirBoard, "Frame", new Vector3(0, 1.66f, -.015f), new Vector3(2.10f, 1.10f, .03f), whiteMat);
             Hlp.Box(dirBoard, "Header", new Vector3(0, 2.13f, -.033f), new Vector3(2.04f, .14f, .01f), Hlp.navy);
             Hlp.Label(dirBoard, "Title", "컨버전스홀 층별 안내", new Vector3(-.52f, 2.13f, -.042f), new Vector2(.95f, .10f), Color.white, 72, TextAnchor.MiddleLeft);
             Hlp.Label(dirBoard, "Col1", "3F  강의실 301-323 / 강당 318\n2F  RC융합대학 / 201-219", new Vector3(-.48f, 1.62f, -.038f), new Vector2(.92f, .72f), new Color(.14f, .16f, .20f), 50, TextAnchor.UpperLeft);
             Hlp.Label(dirBoard, "Col2", "1F  메인로비 / 강의실 101-113\nB1  주차장 / 코어홀 / 기계실", new Vector3(.50f, 1.62f, -.038f), new Vector2(.92f, .72f), new Color(.14f, .16f, .20f), 50, TextAnchor.UpperLeft);
 
-            var mascotCoords = new[] { (26.90f, .68f), (27.38f, 1.05f), (27.86f, .90f), (28.32f, .64f) };
+            var mascotCoords = new[] { (27.55f, .68f), (28.03f, 1.05f), (28.51f, .90f), (28.97f, .64f) };
             for (int m = 0; m < mascotCoords.Length; m++)
             {
                 var (mv, mh) = mascotCoords[m];
@@ -572,10 +625,6 @@ namespace EEGWheelchairSimulator.Editor
             foreach (int sx in new[] { -1, 1 })
                 foreach (int sz in new[] { -1, 1 })
                     Hlp.Box(hi, "Leg", new Vector3(sx * .68f, .51f, sz * .32f), new Vector3(.04f, 1.02f, .04f), Hlp.white);
-
-            // 4 cream armchairs lined along OpenStairWestEnclosure wall (u=-11.42, v=51.0..53.2) facing West (-u), matching photo _19 & _21
-            for (int acIdx = 0; acIdx < 4; acIdx++)
-                Hlp.AddArmchairRow(lounge, "CorridorArmchair_" + acIdx, -11.42f, 51.05f + acIdx * .76f, 0, 1);
 
             Hlp.AddVendingAndRecycling(basement, details, Hlp.At(6.27f, 53.10f), 180, includeVending: false);
 
