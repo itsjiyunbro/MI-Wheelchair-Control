@@ -277,7 +277,7 @@ namespace EEGWheelchairSimulator.Editor
                 if (east)
                     Hlp.AddStairRail(connected, new Vector3(x, storeyRise, start), new Vector3(x, storeyRise, .32f));
             }
-            if (!east)
+            if (!east && upperFloor.name == "ConvergenceHall3F")
                 Hlp.AddStairRail(connected, new Vector3(lowerX - laneWidth / 2f + .05f, storeyRise, start), new Vector3(lowerX + laneWidth / 2f - .05f, storeyRise, start));
             Hlp.AddStairRail(connected, new Vector3(-width / 2f + .05f, mid, depth - .065f), new Vector3(width / 2f - .05f, mid, depth - .065f));
 
@@ -399,7 +399,7 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.Box(g, "MidLandingSideSeal", new Vector3(width / 2f + .06f, (mid + .08f) / 2f, (turn + depth) / 2f), new Vector3(.12f, mid + .08f, landingDepth), Hlp.white, true);
             Hlp.Box(g, "OpenStairCenterSpineLanding", new Vector3(0, mid / 2f, (turn + depth) / 2f), new Vector3(.14f, mid, landingDepth), Hlp.white, true);
             Hlp.Box(g, "OpenStairMouthBulkhead", new Vector3(lowerX, (lowerCeilingH + shaftH) / 2f, 1.55f), new Vector3(laneWidth + .18f, shaftH - lowerCeilingH, .14f), Hlp.white);
-            Hlp.Box(g, "CeilingApronSouth", new Vector3(-width / 2f - .06f, (lowerCeilingH + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - lowerCeilingH, depth), Hlp.white);
+            Hlp.Box(g, "CeilingApronSouth", new Vector3(-width / 2f, (lowerCeilingH + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - lowerCeilingH, depth), Hlp.white);
             Hlp.Box(g, "CeilingApronWest",  new Vector3(0, (lowerCeilingH + shaftH) / 2f, depth + .06f), new Vector3(width, shaftH - lowerCeilingH, .12f), Hlp.white);
             foreach (var (bn, bPos, bSz) in new[]
             {
@@ -413,7 +413,7 @@ namespace EEGWheelchairSimulator.Editor
 
             // Continuous 3-bar cable stair railings connecting OpenStairRailInner & OpenStairRailU0 down through ReturnTread, MidLanding & LowerTread
             float outerWestX = width / 2f; // +2.25f == u=-11.00 (matches OpenStairRailU0)
-            float outerEastX = -width / 2f + .05f;
+            float outerEastX = -width / 2f + .11f; // clear of WC-W-W/U0 wall (u=-6.565) so rail never clips inside wall
             float backRailZ = depth - .06f;
             Hlp.Add3FCableRailing(g, "ReturnCenterRail",    new Vector3(0f, Hlp.UpperStoreyRise, upperStart), new Vector3(0f, mid, turn), skipStartPost: true, barOffsetStep: 1.35f, addCollider: false);
             Hlp.Add3FCableRailing(g, "ReturnOuterWestRail", new Vector3(outerWestX, Hlp.UpperStoreyRise, upperStart), new Vector3(outerWestX, mid, turn), skipStartPost: true, barOffsetStep: 1.35f, addCollider: false);

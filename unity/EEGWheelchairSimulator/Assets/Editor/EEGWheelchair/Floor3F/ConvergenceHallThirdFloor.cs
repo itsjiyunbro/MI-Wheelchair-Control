@@ -437,7 +437,18 @@ namespace EEGWheelchairSimulator.Editor
             // East & West Elevators + Stairwells (with 3F steel grey TPS/PS service doors & unified corridor floor tiles)
             var northLift = Hlp.CopyNorthElevatorHall(basement, architecture, roofs, details, "3F", "3", steelPanelsGrey: true);
             Hlp.BuildNorthStairwellShell(details, "3F", new Hlp.R(13, 18.4f, 17, 25.5f), withCeiling: true);
-            Hlp.CopySouthElevatorAndStairwell(basement, architecture, details, "3F", "3", buildCeiling: true, steelPanelsGrey: true);
+            Hlp.CopySouthElevatorAndStairwell(basement, architecture, details, "3F", "3", buildCeiling: true, steelPanelsGrey: true, pullCornerFrontBy: 2.40f);
+            var wcWMU0 = architecture.Find("RoomWC-W-M/U0");
+            if (wcWMU0)
+            {
+                foreach (string wpart in new[] { "Wall", "WallSkirting" })
+                {
+                    var tp = wcWMU0.Find(wpart);
+                    if (!tp) continue;
+                    tp.localPosition = new Vector3(tp.localPosition.x + 1.20f, tp.localPosition.y, tp.localPosition.z);
+                    tp.localScale = new Vector3(tp.localScale.x - 2.40f, tp.localScale.y, tp.localScale.z);
+                }
+            }
             var westLiftFill = architecture.Find("WestLiftRightFill");
             if (westLiftFill) Object.DestroyImmediate(westLiftFill.gameObject); // WC-W-M starts flush at u=8.16, v=59.4
             foreach (Transform liftTf in new[] { northLift, architecture.Find("SouthElevatorHall") })
@@ -476,12 +487,12 @@ namespace EEGWheelchairSimulator.Editor
 
                 var whiteVm = UnityEngine.Object.Instantiate(src.Find("WhiteVendingMachine").gameObject, amen);
                 whiteVm.name = "WhiteVendingMachine";
-                whiteVm.transform.localPosition = Hlp.At(-7.65f, 22.18f, 0f);
+                whiteVm.transform.localPosition = Hlp.At(-7.29f, 22.18f, 0f);
                 whiteVm.transform.localRotation = Quaternion.Euler(0, 180, 0);
 
                 var greenVm = UnityEngine.Object.Instantiate(src.Find("GreenVendingMachine").gameObject, amen);
                 greenVm.name = "GreenVendingMachine";
-                greenVm.transform.localPosition = Hlp.At(-7.65f, 23.33f, 0f);
+                greenVm.transform.localPosition = Hlp.At(-7.29f, 23.33f, 0f);
                 greenVm.transform.localRotation = Quaternion.Euler(0, 180, 0);
 
                 var voidBins = UnityEngine.Object.Instantiate(src.Find("WoodRecyclingStation").gameObject, details);

@@ -287,6 +287,7 @@ namespace EEGWheelchairSimulator.Editor
                 new Vector2(  1.80f, 57.00f),// 313 solid corridor wall (no V0 door)
                 new Vector2( -3.83f, 57.00f),// 314 flush corridor front wall
                 new Vector2(  9.78f, 57.00f),// WC-W-M flush 1자 at v=57.00 with Room 313
+                new Vector2(  7.10f, 57.00f),// WestLiftCornerWall pulled flush 1자 at v=57.00 with WC-W-M & 313
                 new Vector2( 14.0f, 55.80f),// SouthWestCorridorExit
                 new Vector2( -9.92f, 50.15f),// Open2F3FStair 3F upper mouth guard
                 new Vector2(-11.0f, 52.10f),// OpenStairRailU0
@@ -492,6 +493,9 @@ namespace EEGWheelchairSimulator.Editor
                 (f3.transform, new Vector3(-13.8f, 51.0f, 1.50f), new Vector3(-13.8f, 60.0f, 1.30f), "3F_NewT8_315PocketAndPillars1Ja.png"),
                 (f3.transform, new Vector3(1.5f, 27.8f, 1.50f), new Vector3(4.5f, 24.5f, 1.30f), "3F_NewT9_323NoProtrudingPillar.png"),
                 (f3.transform, new Vector3(1.5f, 27.2f, 1.50f), new Vector3(-7.0f, 27.2f, 1.25f), "3F_NewT10_EastService1To1Ratio.png"),
+                (f2.transform, new Vector3(3.45f, 60.2f, 1.50f), new Vector3(1.2f, 62.5f, 1.15f), "2F_NewT2_SouthStairInsideEntrance.png"),
+                (f3.transform, new Vector3(8.5f, 54.8f, 1.50f), new Vector3(3.0f, 57.5f, 1.25f), "3F_NewT3_WestLiftCornerFlush1Ja.png"),
+                (f3.transform, new Vector3(-9.5f, 20.8f, 1.45f), new Vector3(-7.3f, 23.5f, 1.25f), "3F_NewT11_VendingCloseToGlass.png"),
                 (f2.transform, new Vector3(-42.0f, 92.0f, 25.0f), new Vector3(8.0f, 33.0f, -2.0f), "Ext_Iso_NW.png"),
                 (f2.transform, new Vector3(58.0f, -26.0f, 25.0f), new Vector3(8.0f, 33.0f, -2.0f), "Ext_Iso_SE.png"),
             };
