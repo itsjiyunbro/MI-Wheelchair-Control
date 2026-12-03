@@ -13,7 +13,7 @@ namespace EEGWheelchairSimulator.Editor
     {
         public const float H = 2.85f;
         public const float StoreyRise = 4.50f;
-        public const float UpperStoreyRise = 3.26f;
+        public const float UpperStoreyRise = 3.70f;
         public const string Mats = "Assets/Art/Materials/ConvergenceHall/";
 
         public struct R
@@ -437,15 +437,17 @@ namespace EEGWheelchairSimulator.Editor
         }
 
         public static Transform UtilityOrServerRoom(Transform architecture, Transform roofs, string floorTag, string code, R bounds,
-            string entrance, string korean, string english, bool racks = true, bool locked = false)
+            string entrance, string korean, string english, bool racks = true, bool locked = false, float doorOffset = 0f)
         {
-            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, false, locked: locked);
+            var shell = Room(architecture, roofs, floorTag, code, bounds, entrance, korean, english, false, doorOffset: doorOffset, locked: locked);
             float cu = (bounds.u0 + bounds.u1) / 2f, cv = (bounds.v0 + bounds.v1) / 2f;
             float uSize = bounds.u1 - bounds.u0, vSize = bounds.v1 - bounds.v0;
-            float yaw = entrance == "v0" ? -90 : entrance == "v1" ? 90 : entrance == "u0" ? 180 : 0;
+            string layout = string.IsNullOrEmpty(entrance) ? (uSize > vSize ? "u0" : "v0") : entrance;
+            bool byV = layout[0] == 'v';
+            float yaw = layout == "v0" ? -90 : layout == "v1" ? 90 : layout == "u0" ? 180 : 0;
             var interior = Face(shell, "UtilityInterior", At(cu, cv), yaw);
-            float width = entrance[0] == 'v' ? uSize : vSize;
-            float depth = entrance[0] == 'v' ? vSize : uSize;
+            float width = byV ? uSize : vSize;
+            float depth = byV ? vSize : uSize;
 
             int count = Mathf.Clamp(Mathf.FloorToInt((width - .8f) / 1.05f), 1, 5);
             Material bodyMat = racks ? black : contGray;
