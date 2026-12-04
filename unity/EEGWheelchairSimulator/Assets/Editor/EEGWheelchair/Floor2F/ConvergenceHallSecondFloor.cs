@@ -384,17 +384,21 @@ namespace EEGWheelchairSimulator.Editor
             }
             var wcWWStairWall = architecture.Find("RoomWC-W-W/U0/Wall");
             if (wcWWStairWall) wcWWStairWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
+            var wcWMStairWall = architecture.Find("RoomWC-W-M/U0/Wall");
+            if (wcWMStairWall) wcWMStairWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
             var wcWMVestibuleWall = architecture.Find("RoomWC-W-M/V1/Wall");
             if (wcWMVestibuleWall) wcWMVestibuleWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
-            // Eliminate Z-fighting at (-6.50, 49.0) beside Open2F3FStair and remove obsolete WCWW204CornerPost eating LowerOuterEastRail
+            // Eliminate Z-fighting at (-6.50, 49.0) & (-6.50, 52.5) beside Open2F3FStair
             var r204V1 = architecture.Find("Room204/V1");
             if (r204V1) Object.DestroyImmediate(r204V1.gameObject);
-            var wcWWV0 = architecture.Find("RoomWC-W-W/V0");
-            if (wcWWV0)
+            var wcWWV1 = architecture.Find("RoomWC-W-W/V1");
+            if (wcWWV1) Object.DestroyImmediate(wcWWV1.gameObject);
+            foreach (var v0Face in new[] { architecture.Find("RoomWC-W-W/V0"), architecture.Find("RoomWC-W-M/V0") })
             {
+                if (!v0Face) continue;
                 foreach (string wpart in new[] { "Wall", "WallSkirting" })
                 {
-                    var tp = wcWWV0.Find(wpart);
+                    var tp = v0Face.Find(wpart);
                     if (!tp) continue;
                     tp.localPosition = new Vector3(tp.localPosition.x - .065f, tp.localPosition.y, tp.localPosition.z);
                     tp.localScale = new Vector3(tp.localScale.x - .13f, tp.localScale.y, tp.localScale.z);
