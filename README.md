@@ -8,22 +8,22 @@ This project classifies motor imagery EEG signals and uses the prediction result
 
 The dataset is the [PhysioNet EEG Motor Movement/Imagery Dataset](https://physionet.org/content/eegmmidb/1.0.0/). Left-hand and right-hand motor imagery are used as the main control inputs, while rest data is kept separately for later use in a hold/straight decision.
 
-The final demo is designed to replay recorded EEG data in chronological order and process it as a stream. EEG preprocessing, model inference, command generation, and Unity control are connected as one pipeline.
+The Unity demo replays steering predictions from recorded EEG in chronological order. The repository includes EEG preprocessing, model training and evaluation, and the Unity simulator.
 
 ## System Flow
 
 ```text
 Recorded EEG (.edf)
         ↓
-Streaming input
+EEG preprocessing and windowing
         ↓
-EEG preprocessing
+Saved EEG windows and recording timestamps
         ↓
-Motor imagery classification
+Motor imagery inference
         ↓
-Left / Right / Hold command
+Left / Right / Hold prediction
         ↓
-Python–Unity communication
+Timed TCP replay of LEFT / RIGHT / STOP
         ↓
 Virtual wheelchair control
 ```
@@ -37,7 +37,7 @@ Virtual wheelchair control
 - T2: Right-hand motor imagery
 - T0: Rest
 
-Large EDF, NumPy, checkpoint, and result files are not stored in this repository. By default, model scripts expect preprocessed arrays under:
+The repository includes sample EEG windows, trained checkpoints, and [model evaluation results](models/results/2026-11-03/README.md). Keep the full EDF dataset and generated training arrays locally. By default, the training scripts expect preprocessed arrays under:
 
 ```text
 data/BCI_EEG_Preprocessed_Data_103Subjects/
@@ -45,7 +45,7 @@ data/BCI_EEG_Preprocessed_Data_103Subjects/
 
 If the arrays are stored elsewhere, set `MI_WHEELCHAIR_DATA_DIR` or pass `--data-dir` to the model scripts.
 
-## Current Preprocessing Plan
+## Preprocessing
 
 Selected sensorimotor channels:
 
@@ -66,36 +66,19 @@ Main settings:
 - No cosine tapering
 - No baseline correction in the main streaming pipeline
 
-The preprocessing settings may be adjusted after the first experiments.
+See the [preprocessing code and notes](preprocessing/) for the dataset preparation workflow.
 
 ## Models
 
-The project starts with the following models:
+The repository includes CSP + LDA, SVM, EEGNet, ShallowConvNet, EEG-TCNet, and LMDA-Net. See [model training and evaluation](models/README.md) for instructions.
 
-- CSP + LDA
-- EEGNet
-- ShallowConvNet
+## Run the Unity Demo
 
-Classification performance and inference time will be compared before selecting the model used in the final demo.
+1. Open `unity/EEGWheelchairSimulator` in Unity Hub using Unity **6000.3.24f1**.
+2. Open `Assets/Scenes/ConvergenceHallB1Scene.unity`, enter Play mode, and press **START**. The scene includes Convergence Hall B1 through 3F, connected by elevators and staircases.
+3. Use **Keyboard** for driving, or select **Python**, press **START**, and follow the [EEG replay guide](unity/EEGWheelchairSimulator/Docs/EEGReplay-RunGuide.md) to send steering commands.
 
-## Real-Time Simulation
-
-This project does not acquire EEG from a live EEG device.
-
-Instead, recorded EDF data is read in chronological order to simulate a real-time EEG stream. Only the data available up to the current time is used for preprocessing and inference.
-
-The target inference setup is:
-
-- 2 s rolling EEG buffer
-- New prediction every 0.25 s
-- Causal preprocessing
-- Python inference result sent to Unity 3D
-
-## Unity Prototype Status
-
-A Unity draft scene has been reviewed from the local project materials. The current prototype is an `EEGWheelchairSimulator` scene running in Unity 6.3 LTS with a simple virtual wheelchair object, a ground/road environment, keyboard control mode, and an on-screen status panel.
-
-The status panel already exposes the fields needed for the BCI demo flow: simulation state, control mode, movement state, steering direction, heading, Python connection status, model prediction, confidence, and start/stop/reset controls. The next Unity step is to place the actual Unity project files under `unity/` and connect these UI fields to Python inference messages.
+The [Unity setup guide](unity/README.md) explains the controls and bundled three-window sample. The final demonstration uses EEG-TCNet at a 0.89 confidence threshold with the S007R04 recording and its timing files supplied with the demo package. Replay runs inference on saved, preprocessed EEG windows and schedules the resulting commands using their recording-relative times.
 
 ## Repository Structure
 
@@ -104,8 +87,8 @@ MI-Wheelchair-Control/
 ├── data/             # Local-only preprocessed arrays, ignored by Git
 ├── preprocessing/   # EEG loading, filtering, windowing, dataset preparation
 ├── models/          # CSP+LDA, EEGNet, ShallowConvNet and model experiments
-├── realtime/        # EEG stream simulation and online inference
-├── communication/   # Python–Unity message transfer
+├── realtime/        # Real-time EEG design notes
+├── communication/   # Python–Unity interface design notes
 ├── unity/           # Unity 3D virtual wheelchair project
 └── docs/            # Project notes, preprocessing plans, and references
 ```
