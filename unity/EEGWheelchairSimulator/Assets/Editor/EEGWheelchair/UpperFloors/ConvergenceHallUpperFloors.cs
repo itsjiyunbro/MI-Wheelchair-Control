@@ -277,7 +277,7 @@ namespace EEGWheelchairSimulator.Editor
                 if (east)
                     Hlp.AddStairRail(connected, new Vector3(x, storeyRise, start), new Vector3(x, storeyRise, .32f));
             }
-            if (!east)
+            if (!east && upperFloor.name == "ConvergenceHall3F")
                 Hlp.AddStairRail(connected, new Vector3(lowerX - laneWidth / 2f + .05f, storeyRise, start), new Vector3(lowerX + laneWidth / 2f - .05f, storeyRise, start));
             Hlp.AddStairRail(connected, new Vector3(-width / 2f + .05f, mid, depth - .065f), new Vector3(width / 2f - .05f, mid, depth - .065f));
 
@@ -399,7 +399,7 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.Box(g, "MidLandingSideSeal", new Vector3(width / 2f + .06f, (mid + .08f) / 2f, (turn + depth) / 2f), new Vector3(.12f, mid + .08f, landingDepth), Hlp.white, true);
             Hlp.Box(g, "OpenStairCenterSpineLanding", new Vector3(0, mid / 2f, (turn + depth) / 2f), new Vector3(.14f, mid, landingDepth), Hlp.white, true);
             Hlp.Box(g, "OpenStairMouthBulkhead", new Vector3(lowerX, (lowerCeilingH + shaftH) / 2f, 1.55f), new Vector3(laneWidth + .18f, shaftH - lowerCeilingH, .14f), Hlp.white);
-            Hlp.Box(g, "CeilingApronSouth", new Vector3(-width / 2f - .06f, (lowerCeilingH + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - lowerCeilingH, depth), Hlp.white);
+            Hlp.Box(g, "CeilingApronSouth", new Vector3(-width / 2f, (lowerCeilingH + shaftH) / 2f, depth / 2f), new Vector3(.12f, shaftH - lowerCeilingH, depth), Hlp.white);
             Hlp.Box(g, "CeilingApronWest",  new Vector3(0, (lowerCeilingH + shaftH) / 2f, depth + .06f), new Vector3(width, shaftH - lowerCeilingH, .12f), Hlp.white);
             foreach (var (bn, bPos, bSz) in new[]
             {
@@ -411,17 +411,25 @@ namespace EEGWheelchairSimulator.Editor
                 blk.GetComponent<Renderer>().enabled = false;
             }
 
-            // Continuous 3-bar cable stair railings connecting OpenStairRailInner & OpenStairRailU0 down through ReturnTread, MidLanding & LowerTread
+            // Continuous 3-bar cable stair railings on open sides + wall-mounted handrail along the East wall (u=-6.50)
             float outerWestX = width / 2f; // +2.25f == u=-11.00 (matches OpenStairRailU0)
-            float outerEastX = -width / 2f + .05f;
+            float wallFaceX = -width / 2f + .065f; // u=-6.565 interior face of WC-W-W/WC-W-M wall
+            float handRailX = wallFaceX + .085f;   // 8.5cm clear inside stair
             float backRailZ = depth - .06f;
             Hlp.Add3FCableRailing(g, "ReturnCenterRail",    new Vector3(0f, Hlp.UpperStoreyRise, upperStart), new Vector3(0f, mid, turn), skipStartPost: true, barOffsetStep: 1.35f, addCollider: false);
             Hlp.Add3FCableRailing(g, "ReturnOuterWestRail", new Vector3(outerWestX, Hlp.UpperStoreyRise, upperStart), new Vector3(outerWestX, mid, turn), skipStartPost: true, barOffsetStep: 1.35f, addCollider: false);
             Hlp.Add3FCableRailing(g, "MidLandingWestRail",  new Vector3(outerWestX, mid, turn), new Vector3(outerWestX, mid, backRailZ), skipStartPost: true, addCollider: false);
-            Hlp.Add3FCableRailing(g, "MidLandingBackRail",  new Vector3(outerWestX, mid, backRailZ), new Vector3(outerEastX, mid, backRailZ), skipStartPost: true, addCollider: false);
-            Hlp.Add3FCableRailing(g, "MidLandingEastRail",  new Vector3(outerEastX, mid, backRailZ), new Vector3(outerEastX, mid, turn), skipStartPost: true, addCollider: false);
-            Hlp.Add3FCableRailing(g, "LowerOuterEastRail",  new Vector3(outerEastX, 0f, lowerStart), new Vector3(outerEastX, mid, turn), addCollider: false);
+            Hlp.Add3FCableRailing(g, "MidLandingBackRail",  new Vector3(outerWestX, mid, backRailZ), new Vector3(wallFaceX, mid, backRailZ), skipStartPost: true, addCollider: false);
             Hlp.Add3FCableRailing(g, "LowerCenterRail",     new Vector3(0f, 0f, lowerStart), new Vector3(0f, mid, turn), addCollider: false);
+            P.Tube(g, "EastWallFlightHandrail",  new Vector3(handRailX, .88f, lowerStart), new Vector3(handRailX, mid + .88f, turn), .028f, Hlp.black);
+            P.Tube(g, "EastWallLandingHandrail", new Vector3(handRailX, mid + .88f, turn), new Vector3(handRailX, mid + .88f, backRailZ - .08f), .028f, Hlp.black);
+            P.Tube(g, "EastWallBottomReturn",    new Vector3(wallFaceX, .88f, lowerStart), new Vector3(handRailX, .88f, lowerStart), .028f, Hlp.black);
+            P.Tube(g, "EastWallTopReturn",       new Vector3(wallFaceX, mid + .88f, backRailZ - .08f), new Vector3(handRailX, mid + .88f, backRailZ - .08f), .028f, Hlp.black);
+            foreach (float bz in new[] { 1.60f, 2.85f, 4.35f })
+            {
+                float by = bz <= turn ? Mathf.Lerp(.88f, mid + .88f, (bz - lowerStart) / (turn - lowerStart)) : mid + .88f;
+                P.Tube(g, "EastWallBracket_" + bz, new Vector3(wallFaceX, by, bz), new Vector3(handRailX, by, bz), .020f, Hlp.black);
+            }
 
             var path = new[]
             {

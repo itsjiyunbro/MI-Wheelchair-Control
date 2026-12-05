@@ -133,7 +133,7 @@ namespace EEGWheelchairSimulator.Editor
             Hlp.Wall(architecture, "CourtyardGlassOpaqueBackV", Hlp.At(-14.50f, 43.91f), -90, 2.00f, "2F", solid: Hlp.white);
             Hlp.Wall(architecture, "MechVestibuleClose", Hlp.At(-15.5f, 37.25f), 180, 6.5f, "2F");
             Hlp.Box(architecture, "SoffitDrop204U0", Hlp.At(-6.5f, 46.75f, (Hlp.H + Hlp.UpperStoreyRise - .18f) / 2f), new Vector3(4.5f, Hlp.UpperStoreyRise - Hlp.H - .18f, .13f), Hlp.white);
-            Hlp.Box(architecture, "SoffitDropWCWV0", Hlp.At(-3.25f, 49.0f, (Hlp.H + Hlp.UpperStoreyRise - .18f) / 2f), new Vector3(.13f, Hlp.UpperStoreyRise - Hlp.H - .18f, 6.5f), Hlp.white);
+            Hlp.Box(architecture, "SoffitDropWCWV0", Hlp.At(-3.185f, 49.0f, (Hlp.H + Hlp.UpperStoreyRise - .18f) / 2f), new Vector3(.13f, Hlp.UpperStoreyRise - Hlp.H - .18f, 6.37f), Hlp.white);
             Hlp.Wall(architecture, "EastStairAlcoveBackWall", Hlp.At(-6.0f, 25.825f), 180, 2.65f, "2F");
             Hlp.Wall(architecture, "SouthBluebellCap", Hlp.At(21.5f, 31.9f), 0, 5.8f, "2F");
             Hlp.Wall(architecture, "Void2FSouthExterior", Hlp.At(22.0f, 42.15f), 0, 14.7f, "2F");
@@ -384,9 +384,26 @@ namespace EEGWheelchairSimulator.Editor
             }
             var wcWWStairWall = architecture.Find("RoomWC-W-W/U0/Wall");
             if (wcWWStairWall) wcWWStairWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
+            var wcWMStairWall = architecture.Find("RoomWC-W-M/U0/Wall");
+            if (wcWMStairWall) wcWMStairWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
             var wcWMVestibuleWall = architecture.Find("RoomWC-W-M/V1/Wall");
             if (wcWMVestibuleWall) wcWMVestibuleWall.GetComponent<Renderer>().sharedMaterial = Hlp.white;
-            Hlp.Box(architecture, "WCWW204CornerPost", Hlp.At(-6.5f, 50.0f, Hlp.H / 2f), new Vector3(.16f, Hlp.H, .16f), Hlp.white, true);
+            // Eliminate Z-fighting at (-6.50, 49.0) & (-6.50, 52.5) beside Open2F3FStair
+            var r204V1 = architecture.Find("Room204/V1");
+            if (r204V1) Object.DestroyImmediate(r204V1.gameObject);
+            var wcWWV1 = architecture.Find("RoomWC-W-W/V1");
+            if (wcWWV1) Object.DestroyImmediate(wcWWV1.gameObject);
+            foreach (var v0Face in new[] { architecture.Find("RoomWC-W-W/V0"), architecture.Find("RoomWC-W-M/V0") })
+            {
+                if (!v0Face) continue;
+                foreach (string wpart in new[] { "Wall", "WallSkirting" })
+                {
+                    var tp = v0Face.Find(wpart);
+                    if (!tp) continue;
+                    tp.localPosition = new Vector3(tp.localPosition.x - .065f, tp.localPosition.y, tp.localPosition.z);
+                    tp.localScale = new Vector3(tp.localScale.x - .13f, tp.localScale.y, tp.localScale.z);
+                }
+            }
 
             // Solid white wall connecting UpperBluebell railing (u=3.6) directly to containers/Void2F (u=8.5), with NO corridor protruding wall
             Hlp.Wall(architecture, "ContainerScreenWall", Hlp.At(9.20f, 34.70f), 90, 11.2f, "2F", solid: Hlp.white);

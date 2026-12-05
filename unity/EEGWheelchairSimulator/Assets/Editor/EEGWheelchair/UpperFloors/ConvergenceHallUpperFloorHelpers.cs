@@ -595,7 +595,7 @@ namespace EEGWheelchairSimulator.Editor
             return g;
         }
 
-        public static void CopySouthElevatorAndStairwell(GameObject basement, Transform architecture, Transform details, string floorTag, string displayCode, bool buildCeiling = true, bool steelPanelsGrey = false)
+        public static void CopySouthElevatorAndStairwell(GameObject basement, Transform architecture, Transform details, string floorTag, string displayCode, bool buildCeiling = true, bool steelPanelsGrey = false, float pullCornerFrontBy = 0f)
         {
             var source = basement.transform.Find("CoreHalls/B109ElevatorHall");
             foreach (var d in source.GetComponentsInChildren<InteractiveDoor>(true)) d.ResetDoor();
@@ -620,7 +620,7 @@ namespace EEGWheelchairSimulator.Editor
             Box(hall, "CoreRightBack", new Vector3(width / 2 - .06f, H / 2, (1.35f + depth) / 2f), new Vector3(.12f, H, depth - 1.35f), finish, true);
             Box(hall, "CoreRightLintel", new Vector3(width / 2 - .06f, (2.30f + H) / 2f, .80f), new Vector3(.12f, H - 2.30f, 1.10f), finish, true);
             Box(hall, "CoreBackWall", new Vector3(0, H / 2, depth - .06f), new Vector3(width - .24f, H, .12f), finish, true);
-            OpenWestHallFront(hall, finish);
+            OpenWestHallFront(hall, finish, pullCornerFrontBy);
             Box(hall, "HallCeiling", new Vector3(0, H + .05f, depth / 2), new Vector3(width, .1f, depth), white);
             var display = hall.Find("LeftWallElevator/PhotoElevatorDetails/PhotoFloorIndicator");
             foreach (Transform glyph in display) if (glyph.name.StartsWith("LED_")) glyph.gameObject.SetActive(false);
@@ -651,7 +651,7 @@ namespace EEGWheelchairSimulator.Editor
             if (buildCeiling) Box(stair, "StairwellCeiling", new Vector3(-2.50f, sh + .05f, 1.98f), new Vector3(6.60f, .1f, 3.84f), white);
         }
 
-        static void OpenWestHallFront(Transform hall, Material finish)
+        static void OpenWestHallFront(Transform hall, Material finish, float pullCornerFrontBy = 0f)
         {
             foreach (string name in new[] { "FrontLeftPier", "FrontRightPier", "Lintel" })
             {
@@ -664,8 +664,20 @@ namespace EEGWheelchairSimulator.Editor
             var insetEdge = hall.InverseTransformPoint(insetWall.TransformPoint(new Vector3(-.5f, 0, -.5f)));
             float right = insetEdge.x;
             float depth = Mathf.Max(.12f, insetEdge.z + .012f);
-            Box(hall, "WestLiftCornerWall", new Vector3((left + right) / 2, H / 2, depth / 2), new Vector3(right - left, H, depth), finish, true);
-            Box(hall, "CornerSkirting", new Vector3((left + right) / 2, .0425f, -.006f), new Vector3(right - left, .085f, .012f), black);
+            float frontZ = -pullCornerFrontBy;
+            float totalDepth = depth + pullCornerFrontBy;
+            Box(hall, "WestLiftCornerWall", new Vector3((left + right) / 2, H / 2, frontZ + totalDepth / 2), new Vector3(right - left, H, totalDepth), finish, true);
+            Box(hall, "CornerSkirting", new Vector3((left + right) / 2, .0425f, frontZ - .006f), new Vector3(right - left, .085f, .012f), black);
+            if (pullCornerFrontBy > 0f)
+            {
+                Box(hall, "CornerSideSkirting", new Vector3(right + .006f, .0425f, frontZ + totalDepth / 2), new Vector3(.012f, .085f, totalDepth), black);
+                var placard = hall.Find("ReferencePlacard");
+                if (placard)
+                {
+                    var lp = placard.localPosition;
+                    placard.localPosition = new Vector3(lp.x, lp.y, lp.z - pullCornerFrontBy);
+                }
+            }
         }
 
         public static void BuildNorthStairwellShell(Transform details, string floorTag, R r, bool withCeiling = true)
